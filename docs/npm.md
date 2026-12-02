@@ -1,49 +1,40 @@
 # Publishing to npm
 
-The package is publish-ready. The name is **`skillcanary`**; re-confirm it is
-still available, or pick a scope, before the first real publish (a public npm
-name must be globally unique).
+The package is published as **`@gabriel.ronai/skillcanary`** (public). The
+unscoped name `skillcanary` is rejected by npm as too similar to the existing
+`skill-canary` package, so the scope is required.
 
-## Pre-publish status (2026-11-21)
+## Status (2026-12-02)
 
-- Name **`skillcanary`** verified unclaimed on the public registry
-  (`npm view skillcanary` → 404).
+- `@gabriel.ronai/skillcanary@0.3.0` is published and tagged `latest`.
 - `package.json`: name, version `0.3.0`, description, `license` (Apache-2.0),
-  `bin`, `files`, `publishConfig.access=public`, `repository`, `homepage`, and
-  `bugs` (github.com/gabrielronai/skill-canary) are set.
+  `bin` (`skillcanary`), `files`, `publishConfig.access=public`, `repository`,
+  `homepage`, and `bugs` (github.com/gabrielronai/skill-canary) are set.
 - `src/version.ts` `TOOL_VERSION` matches `package.json` (`0.3.0`).
 - `npm pack --dry-run` file list verified: `dist/**`, `action.yml`, `LICENSE`,
   `README.md`, `package.json`, `skills/skillcanary/SKILL.md`.
-- Not yet authenticated to npm on this machine (`npm login` required, 2FA).
+- The installed binary is named `skillcanary`; only the package name is scoped.
 
-## Before the first publish
-
-1. `npm login` with an account that has 2FA enabled.
-2. Confirm the version (`0.3.0`) and the `LICENSE`
-   (Apache-2.0).
-
-## Publish
+## Publish a new version
 
 ```bash
-npm login              # with 2FA enabled
-npm run check          # typecheck + lint + tests
-npm pack --dry-run     # inspect the file list (dist, action.yml, README, LICENSE)
-npm publish --dry-run  # full publish without uploading (optional final check)
-npm publish            # runs prepublishOnly (check + build) automatically
+npm login                        # 2FA account
+npm run check                    # typecheck + lint + tests
+npm pack --dry-run               # inspect the file list
+npm publish --access=public --otp=<code>
 ```
 
-The name is unscoped, so no `--access` flag is needed; `publishConfig.access`
-is already `public` for a future scoped name. `prepublishOnly` runs
-`npm run check && npm run build`, so a broken build or failing test blocks the
-publish.
+`prepublishOnly` runs `npm run check && npm run build`, so a broken build or
+failing test blocks the publish. `--access=public` is required because scoped
+packages default to restricted; `--otp` because the account requires 2FA to
+publish. Confirm with `npm view @gabriel.ronai/skillcanary version`.
 
-## After publish
+## Consumers
 
 ```bash
-npx skillcanary scan . --format sarif --fail-on high
+npx @gabriel.ronai/skillcanary scan .
+npm i -g @gabriel.ronai/skillcanary
 ```
-
-For a scoped name, `npx @scope/name scan .`.
 
 ## Versioning
 

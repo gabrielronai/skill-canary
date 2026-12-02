@@ -203,6 +203,8 @@ site/, action.yml, docs/
 - Public docs live in `docs/`: `usage.md`, `commands.md`, `ci.md`, `npm.md`, `mcp-server.md`, `test-skills.md`, `scanning-rules.md`, `rule-backlog.md`. Strategy, hosted/paid plans, progress ledgers, and the archived prior app live in the untracked `docs-internal/` folder — never publish it. If any build/test config trip over files, `docs-internal` is excluded via `.gitignore`, `.scannerignore`, and `biome.json`.
 - `npm run build` before any `node dist/bin.js ...` invocation; CI enforces `selfscan`, `npm run check` does not.
 - `src/version.ts` `TOOL_VERSION` must match `package.json` `version`.
+- The npm package is **`@gabriel.ronai/skillcanary`**, not `skillcanary`: npm rejects the unscoped name as too similar to the existing `skill-canary`. Publish with `npm publish --access=public --otp=<code>` (scoped packages default to restricted, and the account requires 2FA). The installed binary stays `skillcanary`; the package name is the only scoped part, so docs must use `npx @gabriel.ronai/skillcanary` and `npm i -g @gabriel.ronai/skillcanary`.
+- `npx @gabriel.ronai/skillcanary ...` fails with `'"skillcanary"' is not recognized` when run from inside this repo (npm exec resolves the local project). Test it from another directory.
 
 When the user corrects your approach, append a one-line rule here before ending the session. Write it concretely ("Always use X for Y"), never abstractly ("be careful with Y"). If an existing line already covers the correction, tighten it instead of adding a new one. Remove lines when the underlying issue goes away (model upgrades, refactors, process changes).
 

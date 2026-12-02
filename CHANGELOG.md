@@ -11,7 +11,7 @@ explicitly, since they can change whether a build passes.
 
 ## [0.3.0] - 2026-12-02
 
-Ruleset change: **41 → 49 rules** (eight new detections). Not yet published to npm.
+Ruleset change: **41 → 49 rules** (eight new detections). Published to npm as `@gabriel.ronai/skillcanary`.
 
 ### Added
 

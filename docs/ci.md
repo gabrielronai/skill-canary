@@ -30,7 +30,7 @@ Until the action is listed on the Marketplace, use the local action:
 ```yaml
       - uses: ./.github/actions/skillcanary   # if vendored
 # or, once the CLI is on npm:
-      - run: npx skillcanary scan . --format sarif --fail-on high > findings.sarif
+      - run: npx @gabriel.ronai/skillcanary scan . --format sarif --fail-on high > findings.sarif
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: findings.sarif
@@ -52,15 +52,15 @@ Output: `sarif-file` (path to the report).
 ## Any CI (shell)
 
 ```bash
-npx skillcanary scan . --format sarif --fail-on high > skillcanary.sarif
+npx @gabriel.ronai/skillcanary scan . --format sarif --fail-on high > skillcanary.sarif
 ```
 
 Tolerate known findings while they are being fixed, or drop low-confidence
 heuristics:
 
 ```bash
-npx skillcanary scan . --baseline skillcanary-baseline.json --fail-on high
-npx skillcanary scan . --min-confidence medium --fail-on high
+npx @gabriel.ronai/skillcanary scan . --baseline skillcanary-baseline.json --fail-on high
+npx @gabriel.ronai/skillcanary scan . --min-confidence medium --fail-on high
 ```
 
 Exit codes: `0` clean/below threshold, `1` findings at/above `--fail-on`,
@@ -73,7 +73,7 @@ Exit codes: `0` clean/below threshold, `1` findings at/above `--fail-on`,
   hooks:
     - id: skillcanary
       name: skillcanary
-      entry: npx skillcanary scan . --fail-on high --no-color
+      entry: npx @gabriel.ronai/skillcanary scan . --fail-on high --no-color
       language: system
       pass_filenames: false
 ```

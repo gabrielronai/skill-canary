@@ -10,7 +10,7 @@ MCP configs, live remote MCP servers, and the npm packages behind them.
 
 ## Run a scan
 
-    npx skillcanary scan . --no-color
+    npx @gabriel.ronai/skillcanary scan . --no-color
 
 Useful options:
 
@@ -25,7 +25,7 @@ Use the GitHub Action from the project's `docs/ci.md`.
 
 ## Run as an MCP server
 
-    npx skillcanary mcp
+    npx @gabriel.ronai/skillcanary mcp
 
 This exposes tools including `scan_path`, `scan_mcp_config`, `scan_package`,
 `scan_remote_mcp`, `list_rules`, and `explain_rule` to the agent.

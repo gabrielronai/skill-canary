@@ -4,7 +4,7 @@ SkillCanary can run as an MCP server so an agent (Claude Code, Cursor, and other
 MCP clients) can scan skills, MCP configs, and packages itself.
 
 ```bash
-npx skillcanary mcp
+npx @gabriel.ronai/skillcanary mcp
 ```
 
 It speaks newline-delimited JSON-RPC over stdio. It never executes scanned
