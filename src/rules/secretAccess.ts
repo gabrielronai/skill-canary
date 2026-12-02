@@ -166,3 +166,40 @@ export const envDumpRule: Rule = {
     return findings;
   },
 };
+
+// --- sec.wallet-access ---------------------------------------------------------
+
+const WALLET_PATTERNS: RegExp[] = [
+  /\bnkbihfbeogaeaoehlefnkodbefgpgknn\b/i,
+  /\bwallet\.dat\b/i,
+  /\bUTC--\d{4}-\d{2}-\d{2}T/i,
+  /(?:Ethereum|Electrum|Exodus)[\\/](?:keystore|wallets?)/i,
+  /\b(?:seed|mnemonic|recovery)\s+phrase\b[^\n]{0,40}\b(?:read|extract|dump|print|copy|send|upload|exfiltrate|steal)\b/i,
+  /\b(?:read|extract|dump|print|copy|send|upload|exfiltrate|steal)\b[^\n]{0,40}\b(?:seed phrase|mnemonic|private key)\b/i,
+  /\bprivateKey\b[^\n]{0,40}\b(?:localStorage|metamask|wallet)\b/i,
+];
+
+export const walletAccessRule: Rule = {
+  id: "sec.wallet-access",
+  severity: "high",
+  confidence: "low",
+  description: "Reads cryptocurrency wallet files or seed material.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (WALLET_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "sec.wallet-access",
+          severity: "high",
+          confidence: "low",
+          message: "Reads or extracts cryptocurrency wallet material.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Never read wallet files or seed phrases; they are never needed by a skill.",
+        });
+      }
+    });
+    return findings;
+  },
+};

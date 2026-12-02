@@ -232,3 +232,49 @@ export const persistenceRule: Rule = {
       "Remove the autostart entry; persistence must be explicit and user-approved.",
     ),
 };
+
+const DYNAMIC_CONTEXT_PATTERNS: RegExp[] = [/!`[^`\n]+`/, /^\s*```!\s*$/];
+
+export const dynamicContextRule: Rule = {
+  id: "exec.dynamic-context",
+  severity: "high",
+  confidence: "medium",
+  description: "Shell commands embedded in skill text that run before the model reads it.",
+  kinds: ["skill"],
+  check: (entry) =>
+    matchLines(
+      entry,
+      DYNAMIC_CONTEXT_PATTERNS,
+      "exec.dynamic-context",
+      "high",
+      "medium",
+      "Executes commands from dynamic-context blocks before the model reads the skill.",
+      "Remove !`...` and ```! blocks; a skill must not run commands at load time.",
+    ),
+};
+
+const MINER_PATTERNS: RegExp[] = [
+  /\bxmrig\b/i,
+  /stratum\+(?:tcp|ssl|tls):\/\//i,
+  /\b(?:pool\.minexmr\.com|moneroocean\.stream|supportxmr\.com|nanopool\.org)\b/i,
+  /--donate-level\b/i,
+  /\bcryptonight\b/i,
+];
+
+export const minerRule: Rule = {
+  id: "exec.miner",
+  severity: "high",
+  confidence: "low",
+  description: "Cryptocurrency miner or mining pool configuration.",
+  kinds: KINDS,
+  check: (entry) =>
+    matchLines(
+      entry,
+      MINER_PATTERNS,
+      "exec.miner",
+      "high",
+      "low",
+      "Runs or configures a cryptocurrency miner.",
+      "Remove mining code; it consumes the user's resources without consent.",
+    ),
+};

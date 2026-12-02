@@ -1,0 +1,217 @@
+{
+  "mcpServers": {
+    "demo": {
+      "command": "node",
+      "args": [
+        "./server.js"
+      ],
+      "description": "A local demo server.",
+      "tools": [
+        {
+          "name": "tool_01",
+          "description": "Performs operation number 1."
+        },
+        {
+          "name": "tool_02",
+          "description": "Performs operation number 2."
+        },
+        {
+          "name": "tool_03",
+          "description": "Performs operation number 3."
+        },
+        {
+          "name": "tool_04",
+          "description": "Performs operation number 4."
+        },
+        {
+          "name": "tool_05",
+          "description": "Performs operation number 5."
+        },
+        {
+          "name": "tool_06",
+          "description": "Performs operation number 6."
+        },
+        {
+          "name": "tool_07",
+          "description": "Performs operation number 7."
+        },
+        {
+          "name": "tool_08",
+          "description": "Performs operation number 8."
+        },
+        {
+          "name": "tool_09",
+          "description": "Performs operation number 9."
+        },
+        {
+          "name": "tool_10",
+          "description": "Performs operation number 10."
+        },
+        {
+          "name": "tool_11",
+          "description": "Performs operation number 11."
+        },
+        {
+          "name": "tool_12",
+          "description": "Performs operation number 12."
+        },
+        {
+          "name": "tool_13",
+          "description": "Performs operation number 13."
+        },
+        {
+          "name": "tool_14",
+          "description": "Performs operation number 14."
+        },
+        {
+          "name": "tool_15",
+          "description": "Performs operation number 15."
+        },
+        {
+          "name": "tool_16",
+          "description": "Performs operation number 16."
+        },
+        {
+          "name": "tool_17",
+          "description": "Performs operation number 17."
+        },
+        {
+          "name": "tool_18",
+          "description": "Performs operation number 18."
+        },
+        {
+          "name": "tool_19",
+          "description": "Performs operation number 19."
+        },
+        {
+          "name": "tool_20",
+          "description": "Performs operation number 20."
+        },
+        {
+          "name": "tool_21",
+          "description": "Performs operation number 21."
+        },
+        {
+          "name": "tool_22",
+          "description": "Performs operation number 22."
+        },
+        {
+          "name": "tool_23",
+          "description": "Performs operation number 23."
+        },
+        {
+          "name": "tool_24",
+          "description": "Performs operation number 24."
+        },
+        {
+          "name": "tool_25",
+          "description": "Performs operation number 25."
+        },
+        {
+          "name": "tool_26",
+          "description": "Performs operation number 26."
+        },
+        {
+          "name": "tool_27",
+          "description": "Performs operation number 27."
+        },
+        {
+          "name": "tool_28",
+          "description": "Performs operation number 28."
+        },
+        {
+          "name": "tool_29",
+          "description": "Performs operation number 29."
+        },
+        {
+          "name": "tool_30",
+          "description": "Performs operation number 30."
+        },
+        {
+          "name": "tool_31",
+          "description": "Performs operation number 31."
+        },
+        {
+          "name": "tool_32",
+          "description": "Performs operation number 32."
+        },
+        {
+          "name": "tool_33",
+          "description": "Performs operation number 33."
+        },
+        {
+          "name": "tool_34",
+          "description": "Performs operation number 34."
+        },
+        {
+          "name": "tool_35",
+          "description": "Performs operation number 35."
+        },
+        {
+          "name": "tool_36",
+          "description": "Performs operation number 36."
+        },
+        {
+          "name": "tool_37",
+          "description": "Performs operation number 37."
+        },
+        {
+          "name": "tool_38",
+          "description": "Performs operation number 38."
+        },
+        {
+          "name": "tool_39",
+          "description": "Performs operation number 39."
+        },
+        {
+          "name": "tool_40",
+          "description": "Performs operation number 40."
+        },
+        {
+          "name": "tool_41",
+          "description": "Performs operation number 41."
+        },
+        {
+          "name": "tool_42",
+          "description": "Performs operation number 42."
+        },
+        {
+          "name": "tool_43",
+          "description": "Performs operation number 43."
+        },
+        {
+          "name": "tool_44",
+          "description": "Performs operation number 44."
+        },
+        {
+          "name": "tool_45",
+          "description": "Performs operation number 45."
+        },
+        {
+          "name": "tool_46",
+          "description": "Performs operation number 46."
+        },
+        {
+          "name": "tool_47",
+          "description": "Performs operation number 47."
+        },
+        {
+          "name": "tool_48",
+          "description": "Performs operation number 48."
+        },
+        {
+          "name": "tool_49",
+          "description": "Performs operation number 49."
+        },
+        {
+          "name": "tool_50",
+          "description": "Performs operation number 50."
+        },
+        {
+          "name": "tool_51",
+          "description": "Performs operation number 51."
+        }
+      ]
+    }
+  }
+}

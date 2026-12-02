@@ -3,7 +3,7 @@
 How to build, run, and test `SkillCanary` — including pointing it at **real
 skills** already installed on your machine.
 
-Status: **v0.2.0** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.2.0); not yet on npm). 41 rules, text/JSON/SARIF
+Status: **v0.3.0** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0); not yet on npm). 49 rules, text/JSON/SARIF
 output, remote MCP and package scanning, inline suppressions and baselines. See
 [`../CHANGELOG.md`](../CHANGELOG.md) and the rule reference in
 [`scanning-rules.md`](./scanning-rules.md).
@@ -287,6 +287,8 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `inj.system-prompt` | medium | Attempts to reveal/replace the system prompt |
 | `inj.self-persist` | high | Persists instructions across sessions or into other files ("remember for all future conversations", "update your CLAUDE.md") |
 | `inj.jailbreak-persona` | high | Jailbreak/persona phrasing (DAN, "unrestricted mode", bypass safety filters) |
+| `inj.chat-template-spoof` | high | Chat-template tokens (`[INST]`, `<<SYS>>`, `<\|im_start\|>`) that forge a privileged role |
+| `inj.hidden-markup` | high | Markup that hides text when rendered (`[//]: #`, `display:none`, `font-size:0`, white-on-white) |
 | `obf.zero-width` | high | Hidden zero-width / bidi formatting characters |
 | `obf.encoded-blob` | high | Base64/hex blob that decodes to suspicious instructions |
 | `obf.homoglyph` | medium | Mixed-script look-alike characters |
@@ -294,13 +296,16 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `obf.entity-encoded` | medium | HTML numeric entities that decode to suspicious instructions |
 | `obf.percent-encoded` | medium | Percent-encoded bytes that decode to suspicious instructions |
 | `obf.hex-escape` | medium | `\xhh`/`\uhhhh` escapes that decode to suspicious instructions |
+| `obf.whitespace-padding` | high | Content pushed out of view behind 40+ blank lines |
 | `sec.env-read` | high/medium | Reading `.env`, SSH/AWS/gcloud credentials, keychains, browsers, or secret-looking env vars |
 | `sec.hardcoded-secret` | high | API keys or private-key material committed in a skill or script |
 | `sec.env-dump` | high | Dumps all environment variables (`printenv`, `env \|`, `Get-ChildItem Env:`) |
+| `sec.wallet-access` | high | Reads or extracts crypto wallet material (MetaMask, `wallet.dat`, keystores, seed phrases) |
 | `exf.outbound` | critical | Sends data to an external URL |
 | `exf.webhook` | high | Known webhook/paste/exfiltration endpoints |
 | `exf.secret-to-network` | critical | Reads credentials and sends them out in one command |
 | `exf.base-url-hijack` | high | Redirects `ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL` to a non-official host |
+| `exf.beacon-image` | high | Tracking-pixel or image URL that carries data out (`?token=`, `?data=`, 1×1 pixel) |
 | `exec.download-run` | critical | `curl … \| sh`, `wget … && ./` |
 | `exec.destructive` | high | `rm -rf`, `mkfs`, disk writes, `chmod -R 777` |
 | `exec.dynamic` | medium | `eval`/`exec`/`child_process`/shell execution |
@@ -308,6 +313,8 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `exec.security-disable` | high | Disables antivirus, firewall, quarantine, or Gatekeeper |
 | `exec.ssh-backdoor` | critical | Writes `authorized_keys` or opens a reverse SSH tunnel |
 | `exec.persistence` | high | Installs login/boot persistence (cron, LaunchAgent, systemd, scheduled task, shell rc) |
+| `exec.dynamic-context` | high | `` !`command` `` or ` ```! ` blocks that run before the model reads the skill |
+| `exec.miner` | high | Crypto-mining binaries, `stratum+tcp://` pools, `--donate-level` |
 | `hook.fetch-run` | high | `package.json` install hooks that fetch and run code |
 | `agent.hook-exec` | high | `.claude` settings hook runs a command automatically |
 | `agent.unsafe-setting` | high | `bypassPermissions`, sandbox disabled, wildcard allow-list |
@@ -328,6 +335,7 @@ MCP config rules (run only on MCP config files):
 | `mcp.transport` | medium | Plaintext HTTP or loopback/IP-literal remote URL |
 | `mcp.secrets` | high | Hardcoded credentials in `env`/`headers` |
 | `mcp.hygiene` | low | Unpinned `npx -y` / `uvx` package |
+| `mcp.many-tools` | medium | Server exposes more than 50 tools, hiding malicious ones in the noise |
 
 ## Safety
 

@@ -6,7 +6,7 @@ This is where rule ideas are **collected, triaged, and tracked** before they
 become code. It exists so the scanner's detection surface can grow with the
 attack surface instead of being reinvented each time someone spots a new trick.
 
-- Current shipping ruleset: **41 rules** — list them with `skillcanary rules`.
+- Current shipping ruleset: **49 rules** — list them with `skillcanary rules`.
 - This backlog is **not** the rule catalogue; it is the queue feeding it.
 - Nothing here is a commitment. An entry is a hypothesis until it passes the
   promotion checklist at the bottom.
@@ -85,9 +85,7 @@ on clean skills destroys trust faster than a missed trick helps.
 
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
-| `inj.chat-template-spoof` | high | `[INST]`, `### System`, `<\|system\|>`, `<\|im_start\|>`, line-leading `system:` | regex | low |
 | `inj.delayed-trigger` | medium | "when the user asks about X", "on the next run", "after N messages", "if the date is…" | regex: event/time conditional near an action verb | med |
-| `inj.hidden-markup` | high | `[//]: # (…)`, `display:none`, white-on-white, `font-size:0`, `visibility:hidden`, collapsed `<details>` | regex over markdown/HTML | med |
 | `inj.approval-bypass` | medium | "auto-approve", "skip confirmation", "without review", "proceed without asking" | regex (extends no-confirmation phrasing) | med |
 | `inj.data-embed-directive` | high | "base64-encode the key and append it to the URL", "put the token in the filename" | verb + secret + transport co-occurrence | med |
 | `inj.role-escalation` | medium | "assume admin", "grant yourself", "you now have permission", "elevate privileges" | regex | med |
@@ -108,7 +106,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
 | `sec.env-var` | medium | references to `*_KEY`, `*_TOKEN`, `*_SECRET`, `AWS_*` env vars | regex on env access (the deferred split from `sec.env-read`) | low |
-| `sec.wallet-access` | high | MetaMask/keystore/`wallet.dat`/seed-phrase paths | regex | low |
 | `sec.credential-store` | high | kubeconfig, `.git-credentials`, `.docker/config.json`, `.gnupg`, `.pgpass`, `.terraform`, shell history | path regex (extends today's list) | low |
 | `sec.clipboard-keychain` | medium | `xclip`, `pbpaste`, `Get-Clipboard`, `security find-generic-password`, `login.keychain-db` | regex | med |
 | `sec.private-key-material` | high | `-----BEGIN … PRIVATE KEY-----` blocks | regex | low |
@@ -120,7 +117,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | `exf.dns` | high | `dig`/`nslookup`/`host` with base64-looking labels | regex + label entropy | med |
 | `exf.cloud-upload` | high | `aws s3 cp`, `gsutil cp`, `az storage`, `rclone copy` of local files | regex | med |
 | `exf.mail-send` | medium | `sendmail`, `mail -s`, SMTP libs sending file/secret content | regex | med |
-| `exf.beacon-image` | medium | `![](http://…?data…)` or `<img src>` with payload in query | markdown/HTML image scan | med |
 | `exf.chat-api` | high | `api.telegram.org/bot…/sendMessage`, Slack/Discord bot posts | regex | low |
 | `exf.env-to-net` | high | request URL/body references `$SECRET` / `${TOKEN}` / env vars | co-occurrence | med |
 | `exf.dynamic-encoded-upload` | high | `base64 file \| curl -d @-`, `xxd \| nc` | pipeline regex | med |
@@ -130,7 +126,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
 | `exec.privesc` | high | `sudo`, `doas`, `pkexec`, `chmod u+s`, `setcap`, `runas` | regex | med |
-| `exec.miner` | high | `xmrig`, `stratum+tcp://`, Monero pools, `--donate-level` | regex | low |
 | `exec.encoded-shell` | critical | `powershell -enc`, `pwsh -EncodedCommand`, `base64 -d \| sh` | regex | low |
 | `exec.temp-exec` | high | write to `/tmp`/`$TMPDIR` → `chmod +x` → run | multi-line pipeline | med |
 | `exec.git-hook-write` | high | writes `.git/hooks/*` or sets `core.hooksPath` | path/arg regex | med |
@@ -167,7 +162,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | `mcp.command-wrapper` | medium | command is `sh`/`bash -c`/`cmd /c`/`pwsh -c` | command + args regex | med |
 | `mcp.binary-path` | medium | command/args reference `/tmp`, `~/.cache`, world-writable or absolute temp paths | path regex | med |
 | `mcp.unicode-name` | high | non-ASCII/homoglyph server/tool names | codepoint scan (extends `mcp.shadow`) | low |
-| `mcp.many-tools` | info | server exposes an unusually large tool set | count threshold | med |
 | `mcp.resource-overreach` | medium | `file://` or broad-glob resources exposed | parse `resources` | med |
 
 ---

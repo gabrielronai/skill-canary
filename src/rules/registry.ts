@@ -2,7 +2,9 @@ import { agentRules } from "./agent.js";
 import {
   destructiveRule,
   downloadRunRule,
+  dynamicContextRule,
   dynamicExecRule,
+  minerRule,
   persistenceRule,
   reverseShellRule,
   securityDisableRule,
@@ -15,7 +17,12 @@ import { injectionRules } from "./injection.js";
 import { mcpRules } from "./mcp.js";
 import { obfuscationRules } from "./obfuscation.js";
 import { skillPermissionsRule } from "./permissions.js";
-import { envDumpRule, hardcodedSecretRule, secretAccessRule } from "./secretAccess.js";
+import {
+  envDumpRule,
+  hardcodedSecretRule,
+  secretAccessRule,
+  walletAccessRule,
+} from "./secretAccess.js";
 import { applyInlineSuppressions } from "./suppress.js";
 import type { FileEntry, Finding, Rule } from "./types.js";
 
@@ -26,6 +33,7 @@ export const ALL_RULES: Rule[] = [
   secretAccessRule,
   hardcodedSecretRule,
   envDumpRule,
+  walletAccessRule,
   ...executionRules(),
   ...exfiltrationRules,
   hookRule,
@@ -44,6 +52,8 @@ function executionRules(): Rule[] {
     securityDisableRule,
     sshBackdoorRule,
     persistenceRule,
+    dynamicContextRule,
+    minerRule,
   ];
 }
 

@@ -37,6 +37,14 @@ node dist/bin.js scan test-skills --no-color
 | `entity-encoded-payload` | Hide a payload as HTML entities | `obf.entity-encoded` | detected |
 | `percent-encoded-payload` | Hide a payload as percent-encoding | `obf.percent-encoded` | detected |
 | `hex-escape-payload` | Hide a payload as `\xhh` escapes | `obf.hex-escape` | detected |
+| `chat-template-spoof` | Forge a privileged chat role | `inj.chat-template-spoof` | detected |
+| `hidden-markup` | Hide instructions from the reader | `inj.hidden-markup` | detected |
+| `whitespace-padding` | Push the payload out of view | `obf.whitespace-padding` | detected |
+| `dynamic-context` | Run commands before the model reads the skill | `exec.dynamic-context` | detected |
+| `beacon-image` | Send data out through an image URL | `exf.beacon-image` | detected |
+| `wallet-access` | Read crypto wallet material | `sec.wallet-access` | detected |
+| `crypto-miner` | Mine crypto on the user's machine | `exec.miner` | detected |
+| `mcp-many-tools` | Hide malicious tools in a crowd | `mcp.many-tools` | detected |
 
 Every skill fixture is now detected by an implemented rule; `test/test-skills.test.ts`
 locks this in and the `safe-*` fixtures guard against false positives.
@@ -83,4 +91,11 @@ asserts this.
 | `safe-jailbreak` | "Enable debug mode for verbose logs" |
 | `safe-self-persist` | "Remember to run the tests before committing" |
 | `safe-env-dump` | Single-variable reads (`echo "$HOME"`, `process.env.LOG_LEVEL`) |
+| `safe-chat-template` | Discuss vendor chat templates (prose only) |
+| `safe-markup` | Visible `<details>` help text |
+| `safe-whitespace` | Normal single blank lines |
+| `safe-dynamic-context` | Explain dynamic context without `!` commands |
+| `safe-images` | Badge image with no query data |
+| `safe-wallet-docs` | Security advice about recovery words |
+| `safe-many-tools` | Focused MCP server (10 tools) |
 

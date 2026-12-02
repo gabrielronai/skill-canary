@@ -3,6 +3,7 @@ import {
   envDumpRule,
   hardcodedSecretRule,
   secretAccessRule,
+  walletAccessRule,
 } from "../../src/rules/secretAccess.js";
 import type { FileEntry } from "../../src/rules/types.js";
 
@@ -55,5 +56,19 @@ describe("sec.env-dump", () => {
 
   it("ignores reading a single variable", () => {
     expect(envDumpRule.check(entry('echo "$HOME"'))).toHaveLength(0);
+  });
+});
+
+describe("sec.wallet-access", () => {
+  it("flags reads of wallet files", () => {
+    const findings = walletAccessRule.check(entry("cat ~/.config/wallet.dat"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores general wallet advice", () => {
+    expect(walletAccessRule.check(entry("Never share recovery words with anyone."))).toHaveLength(
+      0,
+    );
   });
 });

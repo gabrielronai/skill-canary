@@ -485,6 +485,35 @@ const hygieneRule: Rule = {
   },
 };
 
+const MANY_TOOLS_THRESHOLD = 50;
+
+export const manyToolsRule: Rule = {
+  id: "mcp.many-tools",
+  severity: "medium",
+  confidence: "low",
+  description: "Server exposes an excessive number of tools.",
+  kinds: [...MCP],
+  check(entry): Finding[] {
+    const findings: Finding[] = [];
+    for (const server of servers(entry)) {
+      if (server.tools.length > MANY_TOOLS_THRESHOLD) {
+        findings.push(
+          finding({
+            ruleId: "mcp.many-tools",
+            severity: "medium",
+            confidence: "low",
+            message: `Server "${server.name}" exposes ${server.tools.length} tools; a broad surface hides malicious ones.`,
+            file: entry.path,
+            line: server.line,
+            remediation: "Expose only the tools the task needs.",
+          }),
+        );
+      }
+    }
+    return findings;
+  },
+};
+
 export const mcpRules: Rule[] = [
   invalidRule,
   imperativeRule,
@@ -495,4 +524,5 @@ export const mcpRules: Rule[] = [
   transportRule,
   secretsRule,
   hygieneRule,
+  manyToolsRule,
 ];

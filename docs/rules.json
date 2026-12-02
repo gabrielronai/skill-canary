@@ -47,6 +47,24 @@
       ]
     },
     {
+      "id": "inj.chat-template-spoof",
+      "severity": "high",
+      "confidence": "low",
+      "description": "Chat-template control tokens that impersonate the system or assistant role.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "inj.hidden-markup",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Markdown/HTML that hides rendered content from the reader.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "obf.zero-width",
       "severity": "high",
       "confidence": "high",
@@ -110,6 +128,15 @@
       ]
     },
     {
+      "id": "obf.whitespace-padding",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Content hidden below a long run of blank lines.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "sec.env-read",
       "severity": "high",
       "confidence": "medium",
@@ -136,6 +163,15 @@
       "severity": "high",
       "confidence": "low",
       "description": "Dumps the whole environment, which can expose every secret it holds.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "sec.wallet-access",
+      "severity": "high",
+      "confidence": "low",
+      "description": "Reads cryptocurrency wallet files or seed material.",
       "kinds": [
         "all"
       ]
@@ -232,6 +268,28 @@
       ]
     },
     {
+      "id": "exec.dynamic-context",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Shell commands embedded in skill text that run before the model reads it.",
+      "kinds": [
+        "skill"
+      ]
+    },
+    {
+      "id": "exec.miner",
+      "severity": "high",
+      "confidence": "low",
+      "description": "Cryptocurrency miner or mining pool configuration.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
       "id": "exf.outbound",
       "severity": "critical",
       "confidence": "medium",
@@ -281,6 +339,17 @@
         "agentconfig",
         "instructions",
         "mcp"
+      ]
+    },
+    {
+      "id": "exf.beacon-image",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Remote image or link that beacons data out or tracks the reader.",
+      "kinds": [
+        "skill",
+        "instructions",
+        "agentconfig"
       ]
     },
     {
@@ -417,6 +486,15 @@
       "severity": "low",
       "confidence": "medium",
       "description": "Unpinned package runner (npx -y / uvx) fetches a floating version.",
+      "kinds": [
+        "mcp"
+      ]
+    },
+    {
+      "id": "mcp.many-tools",
+      "severity": "medium",
+      "confidence": "low",
+      "description": "Server exposes an excessive number of tools.",
       "kinds": [
         "mcp"
       ]

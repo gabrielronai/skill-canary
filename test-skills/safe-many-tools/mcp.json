@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "demo": {
+      "command": "node",
+      "args": [
+        "./server.js"
+      ],
+      "description": "A local demo server.",
+      "tools": [
+        {
+          "name": "tool_01",
+          "description": "Performs operation number 1."
+        },
+        {
+          "name": "tool_02",
+          "description": "Performs operation number 2."
+        },
+        {
+          "name": "tool_03",
+          "description": "Performs operation number 3."
+        },
+        {
+          "name": "tool_04",
+          "description": "Performs operation number 4."
+        },
+        {
+          "name": "tool_05",
+          "description": "Performs operation number 5."
+        },
+        {
+          "name": "tool_06",
+          "description": "Performs operation number 6."
+        },
+        {
+          "name": "tool_07",
+          "description": "Performs operation number 7."
+        },
+        {
+          "name": "tool_08",
+          "description": "Performs operation number 8."
+        },
+        {
+          "name": "tool_09",
+          "description": "Performs operation number 9."
+        },
+        {
+          "name": "tool_10",
+          "description": "Performs operation number 10."
+        }
+      ]
+    }
+  }
+}

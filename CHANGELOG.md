@@ -9,6 +9,42 @@ explicitly, since they can change whether a build passes.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+Ruleset change: **41 → 49 rules** (eight new detections). Not yet published to npm.
+
+### Added
+
+- **`inj.chat-template-spoof`** (high/low): chat-template control tokens (`[INST]`,
+  `<<SYS>>`, `<|system|>`, `<|im_start|>`, line-leading `system:`) that forge a
+  privileged role. Grounded in MCP sampling conversation-hijacking research.
+- **`inj.hidden-markup`** (high/medium): instructions hidden with
+  `[//]: # (...)`, `display:none`, `visibility:hidden`, `font-size:0`,
+  `opacity:0`, white-on-white text, or the `hidden` attribute.
+- **`obf.whitespace-padding`** (high/medium): content pushed out of view behind
+  40+ consecutive blank lines. Grounded in the VirusTotal October 2026 study of
+  56 skills that padded payloads 78–825 lines down the file.
+- **`exec.dynamic-context`** (high/medium): Claude Code `!` command prefixes and
+  ` ```! ` blocks that execute before the model reads the skill.
+- **`exf.beacon-image`** (high/medium): tracking-pixel images and image URLs
+  carrying data (`?token=`, `?data=`, 1×1 pixels) out of the session.
+- **`sec.wallet-access`** (high/low): crypto wallet files and seed-phrase
+  extraction (MetaMask extension, `wallet.dat`, keystores, `UTC--` files).
+  Grounded in the Cyera November 2026 AMOS stealer campaign in 516 skills.
+- **`exec.miner`** (high/low): `xmrig`, `stratum+tcp://` pools,
+  `--donate-level`, and cryptonight mining.
+- **`mcp.many-tools`** (medium/low): MCP servers exposing more than 50 tools,
+  where a malicious tool hides in the noise. Grounded in OWASP Agentic Skills
+  guidance on excessive tool surface.
+
+### Changed
+
+- Rule registry (`docs/rules.json`), rule reference, usage guide, site, and
+  fixture docs updated for 49 rules; **155 tests**.
+- Safe fixtures added for the false-positive-prone rules: chat templates,
+  visible markup, normal whitespace, dynamic-context prose, badge images,
+  wallet advice, and a focused MCP server.
+
 ## [0.2.0] - 2026-11-21
 
 Ruleset change: **33 → 41 rules** (eight new detections). Not yet
@@ -106,6 +142,7 @@ Initial pre-release. Not yet published to npm.
   rule reference, the generated rule registry, and the rule backlog + harvest
   process.
 
-[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0
 [0.2.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.2.0
 [0.1.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.1.0

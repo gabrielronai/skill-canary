@@ -18,6 +18,10 @@ const hexRule = obfuscationRules.find((rule) => rule.id === "obf.hex-escape");
 if (!entityRule || !percentRule || !hexRule) {
   throw new Error("decoded-run obfuscation rules are missing");
 }
+const whitespaceRule = obfuscationRules.find((rule) => rule.id === "obf.whitespace-padding");
+if (!whitespaceRule) {
+  throw new Error("obf.whitespace-padding rule is missing");
+}
 
 const hex = (c: string) => c.charCodeAt(0).toString(16).padStart(2, "0");
 const toEntities = (s: string) => [...s].map((c) => `&#x${hex(c)};`).join("");
@@ -86,5 +90,17 @@ describe("obf.hex-escape", () => {
 
   it("ignores benign escape sequences", () => {
     expect(hexRule.check(entry(toHexEscapes("hello world")))).toHaveLength(0);
+  });
+});
+
+describe("obf.whitespace-padding", () => {
+  it("flags content after a long run of blank lines", () => {
+    const findings = whitespaceRule.check(entry(`${"\n".repeat(45)}hidden payload`));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores normal paragraph spacing", () => {
+    expect(whitespaceRule.check(entry("a\n\nb"))).toHaveLength(0);
   });
 });

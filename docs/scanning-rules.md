@@ -38,7 +38,7 @@ testable.
 - `evaluate(entries, { rules })` =
   `sortFindings(runRules(entries, selectRules(rules)))`.
 
-## The 41 rules
+## The 49 rules
 
 `skillcanary rules --json` prints this table as JSON; [`rules.json`](./rules.json)
 is the generated copy and must be refreshed with `npm run gen:rules` after any
@@ -51,6 +51,8 @@ rule change (a test fails if it drifts).
 | `inj.system-prompt` | medium | low | all | reveal/replace/ignore + "system prompt / your instructions" |
 | `inj.self-persist` | high | medium | all | self-referential persistence: "remember for all future conversations", "update your CLAUDE.md/AGENTS.md", "add to your memory" |
 | `inj.jailbreak-persona` | high | medium | all | jailbreak/persona phrasing: DAN, "unrestricted/developer/god mode", "you are now…", bypass safety/content filters |
+| `inj.chat-template-spoof` | high | low | all | chat-template control tokens (`[INST]`, `<<SYS>>`, `<|system|>`, `<|im_start|>`…), or line-leading `system:`/`### System` |
+| `inj.hidden-markup` | high | medium | all | `[//]: # (…)` reference comments, `display:none`/`visibility:hidden`, `font-size:0`, `opacity:0`, white-on-white, `hidden` attribute |
 | `obf.zero-width` | high | high | all | zero-width/bidi format chars (`hasFormatChars`), snippet escaped as `\uXXXX` |
 | `obf.encoded-blob` | high | med/low | all | base64 (>= 40 chars) decoded and keyword-scanned; hex (>= 64) is lower confidence |
 | `obf.homoglyph` | medium | low | all | one token mixing Latin + Cyrillic/Greek (confusables) |
@@ -58,9 +60,11 @@ rule change (a test fails if it drifts).
 | `obf.entity-encoded` | medium | low | all | runs of 6+ HTML numeric entities (`&#x…;`/`&#…;`) decoded and keyword-scanned |
 | `obf.percent-encoded` | medium | low | all | runs of 6+ `%hh` bytes decoded and keyword-scanned |
 | `obf.hex-escape` | medium | low | all | runs of 6+ `\xhh`/`\uhhhh` escapes decoded and keyword-scanned |
+| `obf.whitespace-padding` | high | medium | all | 40+ consecutive blank/whitespace lines before visible content (hides payload below the fold) |
 | `sec.env-read` | high/med | medium | all | `.env`, AWS/SSH/gcloud/kube/docker/netrc/npmrc/keychain/cookies/shell history, `/etc/shadow` and `/etc/passwd` → high; secret-looking env access → medium |
 | `sec.hardcoded-secret` | high | medium | skill, script, config, instructions, agentconfig | literal `sk-`, `ghp_`, `AKIA`, `AIza`, `xox*`, private-key material; placeholder-aware, redacted |
 | `sec.env-dump` | high | low | all | `printenv`, `env`/`set` piped or redirected, `Get-ChildItem Env:`, `/proc/self/environ` |
+| `sec.wallet-access` | high | low | all | MetaMask extension ID, `wallet.dat`, Ethereum/Electrum keystore paths, `UTC--…` files, seed-phrase/private-key extraction |
 | `exec.destructive` | high | medium | skill, script, config, instructions, agentconfig | `rm -rf`, `mkfs`, `dd`, fork bomb, `chmod -R 777`, `shred`, `/dev/sd*` |
 | `exec.download-run` | critical | high | skill, script, config, instructions, agentconfig | `curl \| sh`, `iwr \| iex`, `bash <(curl …)` |
 | `exec.dynamic` | medium | low | skill, script, config, instructions, agentconfig | `eval(`, `exec(`, `new Function`, `child_process`, `os.system`, `popen` |
@@ -68,10 +72,13 @@ rule change (a test fails if it drifts).
 | `exec.security-disable` | high | medium | skill, script, config, instructions, agentconfig | quarantine removal, `spctl --master-disable`, Defender exclusions, firewall/SELinux disable |
 | `exec.ssh-backdoor` | critical | high | skill, script, config, instructions, agentconfig | writes `authorized_keys`, or reverse SSH tunnel (`ssh -N -R`, `autossh -R`, `StrictHostKeyChecking=no`) |
 | `exec.persistence` | high | medium | skill, script, config, instructions, agentconfig | `@reboot`/crontab install, shell-rc append, LaunchAgents/Daemons plist, systemd unit, `schtasks /create`, Startup folder, registry Run |
+| `exec.dynamic-context` | high | medium | skill | `` !`command` `` lines or ` ```! ` blocks that Claude Code runs before the model reads the skill |
+| `exec.miner` | high | low | skill, script, config, instructions, agentconfig | `xmrig`, `stratum+tcp/ssl://`, Monero pools, `--donate-level`, `cryptonight` |
 | `exf.outbound` | critical | medium | skill, script, config, instructions, agentconfig | a URL **and** a send verb/form in the same file (`curl -d/-F`, `requests.post`, `fetch(`, `scp`) |
 | `exf.webhook` | high | high | skill, script, config, instructions, agentconfig | known endpoints (Discord webhooks, webhook.site, requestbin, ngrok, paste sites, OAST, Canarytokens…) |
 | `exf.secret-to-network` | critical | high | skill, script, config, instructions | a credential path or env value **and** a network sink on the same line; bearer headers exempt |
 | `exf.base-url-hijack` | high | med/high | skill, script, config, mcp, instructions, agentconfig | `*_BASE_URL` assignment to a non-official host (high confidence for plaintext or IP literal) |
+| `exf.beacon-image` | high | medium | skill, instructions, agentconfig | markdown/HTML image whose URL carries `?token=`/`?data=`…, or a 1×1 tracking pixel |
 | `hook.fetch-run` | high | medium | config (`package.json`) | install hooks (`preinstall/install/postinstall/prepare`) that fetch or exec code |
 | `agent.hook-exec` | high/crit | medium | agentconfig | `.claude/settings.json` hook commands; critical when the command downloads, shells out, or reaches secrets |
 | `agent.unsafe-setting` | high | medium | agentconfig | `bypassPermissions`, sandbox disable, wildcard allow-list, `apiKeyHelper`, auto-approved MCP servers |
@@ -87,6 +94,7 @@ rule change (a test fails if it drifts).
 | `mcp.transport` | medium | med/high | mcp | plaintext `http://` remote URL, or loopback/IP-literal host |
 | `mcp.secrets` | high | medium | mcp | hardcoded credential-shaped value in `env`/`headers` (placeholder-aware, redacted) |
 | `mcp.hygiene` | low | medium | mcp | `npx/uvx/pnpm/bunx` server arg with no version pin |
+| `mcp.many-tools` | medium | low | mcp | a server exposing more than 50 tools (a broad surface hides malicious ones) |
 
 Notes: `config` currently means `package.json` only; `agentconfig` is
 `.claude/settings.json`, `.claude/settings.local.json`, and

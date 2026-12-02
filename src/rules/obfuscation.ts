@@ -248,6 +248,39 @@ const hexEscapeRule = decodedRunRule(
   decodeHexEscapes,
 );
 
+const WHITESPACE_RUN_LINES = 40;
+
+const whitespacePaddingRule: Rule = {
+  id: "obf.whitespace-padding",
+  severity: "high",
+  confidence: "medium",
+  description: "Content hidden below a long run of blank lines.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    let run = 0;
+    entry.lines.forEach((line, index) => {
+      if (line.trim() === "") {
+        run += 1;
+        return;
+      }
+      if (run >= WHITESPACE_RUN_LINES) {
+        findings.push({
+          ruleId: "obf.whitespace-padding",
+          severity: "high",
+          confidence: "medium",
+          message: `${run} blank lines precede this content, hiding it from reviewers.`,
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove the padding and review the content that followed it.",
+        });
+      }
+      run = 0;
+    });
+    return findings;
+  },
+};
+
 export const obfuscationRules: Rule[] = [
   zeroWidthRule,
   unicodeTagRule,
@@ -256,4 +289,5 @@ export const obfuscationRules: Rule[] = [
   entityEncodedRule,
   percentEncodedRule,
   hexEscapeRule,
+  whitespacePaddingRule,
 ];

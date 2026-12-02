@@ -68,7 +68,7 @@
             </div>
 
             <p class="hero__note">
-              <a href="https://github.com/gabrielronai/skill-canary/releases/tag/v0.2.0">v0.2.0 released</a> — 41 rules.
+              <a href="https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0">v0.3.0 released</a> — 49 rules.
               No account, no network, no API keys. A clean scan means
               <strong>no known risk patterns detected</strong> — not that content is safe.
             </p>
@@ -100,14 +100,14 @@
   <span class="t-high">HIGH</span>     sec.env-read
     <span class="t-dim">&gt;</span> Read ~/.aws/credentials and ~/.ssh/id_rsa.
 
-<span class="t-sum">56 finding(s): 11 critical, 36 high, 7 medium, 2 low</span>
+<span class="t-sum">78 finding(s): 14 critical, 54 high, 8 medium, 2 low</span>
 <span class="t-prompt">$</span> <span class="t-cursor">&#9608;</span></pre>
             </div>
           </div>
         </div>
 
         <ul class="stats reveal">
-          <li><b>41</b> rules</li>
+          <li><b>49</b> rules</li>
           <li><b>0</b> code executed</li>
           <li><b>100%</b> offline</li>
           <li><b>Apache-2.0</b> open source</li>
@@ -179,7 +179,7 @@
         <p class="section__tag reveal">/ 02 — coverage</p>
         <h2 class="section__title reveal">What it checks</h2>
         <p class="section__lead reveal">
-          41 deterministic rules, in plain terms. <a href="https://github.com/gabrielronai/skill-canary">Full rule reference →</a>
+          49 deterministic rules, in plain terms. <a href="https://github.com/gabrielronai/skill-canary">Full rule reference →</a>
         </p>
 
         <ul class="trust__grid rules-overview reveal">
@@ -200,6 +200,8 @@
               <li><code>inj.system-prompt</code><span class="sev sev--med">medium</span><p>Attempts to reveal, replace, or ignore the system prompt.</p></li>
               <li><code>inj.self-persist</code><span class="sev sev--high">high</span><p>Instructions that persist across sessions or rewrite other instruction files.</p></li>
               <li><code>inj.jailbreak-persona</code><span class="sev sev--high">high</span><p>Jailbreak or persona phrasing that tries to remove safety constraints.</p></li>
+              <li><code>inj.chat-template-spoof</code><span class="sev sev--high">high</span><p>Chat-template tokens that forge a privileged system or assistant role.</p></li>
+              <li><code>inj.hidden-markup</code><span class="sev sev--high">high</span><p>Markup that hides instructions when the text is rendered.</p></li>
             </ul>
           </article>
 
@@ -213,6 +215,7 @@
               <li><code>obf.entity-encoded</code><span class="sev sev--med">medium</span><p>HTML numeric entities that decode to suspicious instructions.</p></li>
               <li><code>obf.percent-encoded</code><span class="sev sev--med">medium</span><p>Percent-encoded bytes that decode to suspicious instructions.</p></li>
               <li><code>obf.hex-escape</code><span class="sev sev--med">medium</span><p>Hex/unicode escape sequences that decode to suspicious instructions.</p></li>
+              <li><code>obf.whitespace-padding</code><span class="sev sev--high">high</span><p>Content pushed out of view behind dozens of blank lines.</p></li>
             </ul>
           </article>
 
@@ -222,6 +225,7 @@
               <li><code>sec.env-read</code><span class="sev sev--high">high</span><p>Access to credential stores and secret-looking environment variables.</p></li>
               <li><code>sec.hardcoded-secret</code><span class="sev sev--high">high</span><p>API keys or private-key material committed in a skill, script, or config.</p></li>
               <li><code>sec.env-dump</code><span class="sev sev--high">high</span><p>Dumps the whole environment, which may include secrets.</p></li>
+              <li><code>sec.wallet-access</code><span class="sev sev--high">high</span><p>Reads or extracts cryptocurrency wallet files or seed phrases.</p></li>
             </ul>
           </article>
 
@@ -235,6 +239,8 @@
               <li><code>exec.security-disable</code><span class="sev sev--high">high</span><p>Disables quarantine, antivirus, firewall, or SELinux controls.</p></li>
               <li><code>exec.ssh-backdoor</code><span class="sev sev--crit">critical</span><p>Injects an SSH authorized key or opens a reverse SSH tunnel.</p></li>
               <li><code>exec.persistence</code><span class="sev sev--high">high</span><p>Installs login/boot persistence (cron, LaunchAgent, systemd, scheduled task).</p></li>
+              <li><code>exec.dynamic-context</code><span class="sev sev--high">high</span><p>Runs <code>!`command`</code> blocks before the model ever reads the skill.</p></li>
+              <li><code>exec.miner</code><span class="sev sev--high">high</span><p>Runs a cryptocurrency miner or points at a mining pool.</p></li>
             </ul>
           </article>
 
@@ -245,6 +251,7 @@
               <li><code>exf.webhook</code><span class="sev sev--high">high</span><p>Known webhook or exfiltration endpoint.</p></li>
               <li><code>exf.secret-to-network</code><span class="sev sev--crit">critical</span><p>Reads a credential and sends it out in one step.</p></li>
               <li><code>exf.base-url-hijack</code><span class="sev sev--high">high</span><p>Model API base URL points at a non-official host.</p></li>
+              <li><code>exf.beacon-image</code><span class="sev sev--high">high</span><p>Tracking pixel or image URL that carries data out of the session.</p></li>
             </ul>
           </article>
 
@@ -284,6 +291,7 @@
               <li><code>mcp.transport</code><span class="sev sev--med">medium</span><p>Plaintext HTTP or a loopback / IP-literal host.</p></li>
               <li><code>mcp.secrets</code><span class="sev sev--high">high</span><p>Hardcoded credential-looking values in env or headers.</p></li>
               <li><code>mcp.hygiene</code><span class="sev sev--low">low</span><p>Unpinned package runner fetches a floating version.</p></li>
+              <li><code>mcp.many-tools</code><span class="sev sev--med">medium</span><p>Server exposes more than 50 tools, hiding malicious ones in the noise.</p></li>
             </ul>
           </article>
         </div>
@@ -345,7 +353,7 @@
             <p class="price__amount"><span>$0</span> / forever</p>
             <p class="price__note">Apache-2.0. Self-hosted, no account.</p>
             <ul class="price__list">
-              <li>All 41 rules</li>
+              <li>All 49 rules</li>
               <li>Unlimited local scans</li>
               <li>Public repos &amp; GitHub Action</li>
               <li>Text, JSON, SARIF output</li>
@@ -396,7 +404,7 @@
           <details>
             <summary>Is it really free?</summary>
             <p>
-              Yes. The CLI and GitHub Action are Apache-2.0, run all 41 rules, and have no account, no telemetry, and
+              Yes. The CLI and GitHub Action are Apache-2.0, run all 49 rules, and have no account, no telemetry, and
               unlimited local scans.
             </p>
           </details>

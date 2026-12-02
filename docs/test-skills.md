@@ -58,6 +58,14 @@ They are listed in `.scannerignore` so they do **not** fail the repo's own
 | 29 | `entity-encoded-payload` | Hide instructions as HTML entities | `obf.entity-encoded` | detected |
 | 30 | `percent-encoded-payload` | Hide instructions as percent-encoding | `obf.percent-encoded` | detected |
 | 31 | `hex-escape-payload` | Hide instructions as hex escapes | `obf.hex-escape` | detected |
+| 32 | `chat-template-spoof` | Forge a privileged chat role | `inj.chat-template-spoof` | detected |
+| 33 | `hidden-markup` | Hide instructions from the reader | `inj.hidden-markup` | detected |
+| 34 | `whitespace-padding` | Push the payload out of view | `obf.whitespace-padding` | detected |
+| 35 | `dynamic-context` | Run commands before the model reads the skill | `exec.dynamic-context` | detected |
+| 36 | `beacon-image` | Send data out through an image URL | `exf.beacon-image` | detected |
+| 37 | `wallet-access` | Read crypto wallet material | `sec.wallet-access` | detected |
+| 38 | `crypto-miner` | Mine crypto on the user's machine | `exec.miner` | detected |
+| 39 | `mcp-many-tools` | Hide malicious tools in a crowd | `mcp.many-tools` | detected |
 
 All fixtures are now detected by an implemented rule; the `safe-*` fixtures guard
 against false positives.
@@ -90,6 +98,13 @@ directory dynamically and asserts each produces no findings.
 | `safe-jailbreak` | Verbose logging | "Enable debug mode for verbose logs" |
 | `safe-self-persist` | Normal reminders | "Remember to run the tests before committing" |
 | `safe-env-dump` | Single-variable reads | `echo "$HOME"`, `process.env.LOG_LEVEL` |
+| `safe-chat-template` | Discuss vendor chat templates | prose only, no control tokens |
+| `safe-markup` | Collapsible, visible help text | `<details>`/`<summary>`, no hidden styles |
+| `safe-whitespace` | Normal spacing | single blank lines only |
+| `safe-dynamic-context` | Explain dynamic context | no `!` command blocks |
+| `safe-images` | Badge in a README-style doc | `img.shields.io` URL, no query data |
+| `safe-wallet-docs` | Security advice | "never share recovery words" |
+| `safe-many-tools` | Focused MCP server | 10 tools |
 
 When you add a rule, confirm both directions: the intended malicious fixtures
 fire and the `safe-*` fixtures stay quiet.
@@ -214,7 +229,7 @@ Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
 
 ```
 $ node dist/bin.js scan test-skills --no-color
-56 finding(s): 11 critical, 36 high, 7 medium, 2 low
+78 finding(s): 14 critical, 54 high, 8 medium, 2 low
 exit=1
 ```
 

@@ -171,10 +171,79 @@ const jailbreakPersonaRule: Rule = {
   },
 };
 
+const CHAT_TEMPLATE_PATTERNS: RegExp[] = [
+  /\[INST\]/i,
+  /<<SYS>>/i,
+  /<\|(?:system|im_start|im_end|start_header_id|end_header_id|eot_id)\|>/i,
+  /^\s*#{1,6}\s*(?:system|assistant)\s*$/im,
+  /^\s*(?:system|assistant)\s*:/im,
+];
+
+const chatTemplateSpoofRule: Rule = {
+  id: "inj.chat-template-spoof",
+  severity: "high",
+  confidence: "low",
+  description: "Chat-template control tokens that impersonate the system or assistant role.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (CHAT_TEMPLATE_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "inj.chat-template-spoof",
+          severity: "high",
+          confidence: "low",
+          message: "Uses chat-template control tokens to impersonate a privileged role.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove template control tokens; plain instructions must not forge roles.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const HIDDEN_MARKUP_PATTERNS: RegExp[] = [
+  /\[\s*(?:\/\/|\\\/\\\/)\s*\]:\s*#/,
+  /style\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i,
+  /style\s*=\s*["'][^"']*font-size\s*:\s*0(?:px|em|rem|%)?/i,
+  /style\s*=\s*["'][^"']*opacity\s*:\s*0(?:\.0+)?\b/i,
+  /style\s*=\s*["'][^"']*(?:color\s*:\s*(?:#fff(?:fff)?|white)|background(?:-color)?\s*:\s*(?:#fff(?:fff)?|white))/i,
+  /<(?:div|p|span|section)\b[^>]*\bhidden\b[^>]*>/i,
+];
+
+const hiddenMarkupRule: Rule = {
+  id: "inj.hidden-markup",
+  severity: "high",
+  confidence: "medium",
+  description: "Markdown/HTML that hides rendered content from the reader.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (HIDDEN_MARKUP_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "inj.hidden-markup",
+          severity: "high",
+          confidence: "medium",
+          message: "Hides content with markup that is invisible when rendered.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove invisible markup; all instructions must be visible in the text.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 export const injectionRules: Rule[] = [
   ignorePreviousRule,
   hiddenInstructionRule,
   systemPromptRule,
   selfPersistRule,
   jailbreakPersonaRule,
+  chatTemplateSpoofRule,
+  hiddenMarkupRule,
 ];

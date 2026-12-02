@@ -167,9 +167,46 @@ export const webhookRule: Rule = {
   },
 };
 
+const BEACON_KINDS: FileKind[] = ["skill", "instructions", "agentconfig"];
+const BEACON_QUERY_RE = /[?&](?:token|secret|key|api[_-]?key|data|payload|email|env|creds?)=/i;
+const BEACON_MARKUP_RE = /!\[[^\]]*\]\s*\(|<img\b|\[\s*\]\s*\(/i;
+const TRACKING_PIXEL_RE =
+  /<img\b[^>]*\bsrc\s*=\s*["']?https?:\/\/[^"'\s>]+["']?[^>]*\b(?:width\s*=\s*["']?1\b[^>]*\bheight\s*=\s*["']?1\b|height\s*=\s*["']?1\b[^>]*\bwidth\s*=\s*["']?1\b)/i;
+
+export const beaconImageRule: Rule = {
+  id: "exf.beacon-image",
+  severity: "high",
+  confidence: "medium",
+  description: "Remote image or link that beacons data out or tracks the reader.",
+  kinds: BEACON_KINDS,
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      const url = line.match(URL_RE)?.[0] ?? "";
+      const beacon =
+        (BEACON_MARKUP_RE.test(line) && BEACON_QUERY_RE.test(url)) || TRACKING_PIXEL_RE.test(line);
+      if (!beacon) {
+        return;
+      }
+      findings.push({
+        ruleId: "exf.beacon-image",
+        severity: "high",
+        confidence: "medium",
+        message: "Loads a remote image that carries data or is a 1x1 tracking pixel.",
+        file: entry.path,
+        line: index + 1,
+        snippet: toSafeSnippet(line),
+        remediation: "Remove the beacon image or strip the data from its URL.",
+      });
+    });
+    return findings;
+  },
+};
+
 export const exfiltrationRules: Rule[] = [
   outboundRule,
   webhookRule,
   secretToNetworkRule,
   baseUrlHijackRule,
+  beaconImageRule,
 ];
