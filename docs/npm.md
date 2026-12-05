@@ -6,7 +6,9 @@ unscoped name `skillcanary` is rejected by npm as too similar to the existing
 
 ## Status (2026-12-05)
 
-- `@gabriel.ronai/skillcanary@0.3.1` is published and tagged `latest`.
+- `@gabriel.ronai/skillcanary@0.3.0` is the latest version on npm.
+- `v0.3.1` is tagged and released on GitHub; publish it to npm with
+  `npm publish --access=public --otp=<code>`.
 - `package.json`: name, version `0.3.1`, description, `license` (Apache-2.0),
   `bin` (`skillcanary`), `files`, `publishConfig.access=public`, `repository`,
   `homepage`, and `bugs` (github.com/gabrielronai/skill-canary) are set.
