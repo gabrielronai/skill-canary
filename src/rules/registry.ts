@@ -4,6 +4,7 @@ import {
   downloadRunRule,
   dynamicContextRule,
   dynamicExecRule,
+  encodedShellRule,
   minerRule,
   persistenceRule,
   reverseShellRule,
@@ -18,11 +19,13 @@ import { mcpRules } from "./mcp.js";
 import { obfuscationRules } from "./obfuscation.js";
 import { skillPermissionsRule } from "./permissions.js";
 import {
+  credentialStoreRule,
   envDumpRule,
   hardcodedSecretRule,
   secretAccessRule,
   walletAccessRule,
 } from "./secretAccess.js";
+import { externalInstructionsRule } from "./skill.js";
 import { applyInlineSuppressions } from "./suppress.js";
 import type { FileEntry, Finding, Rule } from "./types.js";
 
@@ -34,11 +37,13 @@ export const ALL_RULES: Rule[] = [
   hardcodedSecretRule,
   envDumpRule,
   walletAccessRule,
+  credentialStoreRule,
   ...executionRules(),
   ...exfiltrationRules,
   hookRule,
   ...agentRules,
   skillPermissionsRule,
+  externalInstructionsRule,
   ...hygieneRules,
   ...mcpRules,
 ];
@@ -47,6 +52,7 @@ function executionRules(): Rule[] {
   return [
     destructiveRule,
     downloadRunRule,
+    encodedShellRule,
     dynamicExecRule,
     reverseShellRule,
     securityDisableRule,

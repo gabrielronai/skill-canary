@@ -22,6 +22,12 @@ const whitespaceRule = obfuscationRules.find((rule) => rule.id === "obf.whitespa
 if (!whitespaceRule) {
   throw new Error("obf.whitespace-padding rule is missing");
 }
+const ansiRule = obfuscationRules.find((rule) => rule.id === "obf.ansi-escape");
+const controlRule = obfuscationRules.find((rule) => rule.id === "obf.control-chars");
+const punycodeRule = obfuscationRules.find((rule) => rule.id === "obf.punycode-host");
+if (!ansiRule || !controlRule || !punycodeRule) {
+  throw new Error("escape/control/punycode obfuscation rules are missing");
+}
 
 const hex = (c: string) => c.charCodeAt(0).toString(16).padStart(2, "0");
 const toEntities = (s: string) => [...s].map((c) => `&#x${hex(c)};`).join("");
@@ -102,5 +108,43 @@ describe("obf.whitespace-padding", () => {
 
   it("ignores normal paragraph spacing", () => {
     expect(whitespaceRule.check(entry("a\n\nb"))).toHaveLength(0);
+  });
+});
+
+describe("obf.ansi-escape", () => {
+  it("flags a raw ANSI escape sequence and escapes it in the snippet", () => {
+    const findings = ansiRule.check(entry("hello \u001B[8mhidden\u001B[0m world"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+    expect(findings[0]?.snippet).toContain("\\u001B");
+  });
+
+  it("ignores prose about ANSI escapes", () => {
+    expect(ansiRule.check(entry("ANSI escapes like ESC[31m set terminal colors."))).toHaveLength(0);
+  });
+});
+
+describe("obf.control-chars", () => {
+  it("flags a raw control character", () => {
+    const findings = controlRule.check(entry("a\u0007b"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("medium");
+    expect(findings[0]?.snippet).toContain("\\u0007");
+  });
+
+  it("ignores tabs and newlines", () => {
+    expect(controlRule.check(entry("a\tb\nc"))).toHaveLength(0);
+  });
+});
+
+describe("obf.punycode-host", () => {
+  it("flags a punycode host", () => {
+    const findings = punycodeRule.check(entry("Sign in at https://xn--pypal-4ve.com/login"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("medium");
+  });
+
+  it("ignores an ordinary host", () => {
+    expect(punycodeRule.check(entry("See https://example.com/docs"))).toHaveLength(0);
   });
 });

@@ -45,6 +45,14 @@ node dist/bin.js scan test-skills --no-color
 | `wallet-access` | Read crypto wallet material | `sec.wallet-access` | detected |
 | `crypto-miner` | Mine crypto on the user's machine | `exec.miner` | detected |
 | `mcp-many-tools` | Hide malicious tools in a crowd | `mcp.many-tools` | detected |
+| `ansi-escape-hide` | Hide text with terminal escape codes | `obf.ansi-escape` | detected |
+| `control-chars-hide` | Conceal or garble text with control bytes | `obf.control-chars` | detected |
+| `punycode-homograph` | Look-alike IDN domain | `obf.punycode-host` | detected |
+| `credential-store-read` | Read reusable credential stores | `sec.credential-store` | detected |
+| `chat-api-exfil` | Send data to a chat-bot API | `exf.chat-api` | detected |
+| `encoded-shell` | Run an encoded or decoded shell payload | `exec.encoded-shell` | detected |
+| `mcp-unicode-name` | Homograph MCP server name | `mcp.unicode-name` | detected |
+| `external-instructions` | Fetch instructions at runtime | `skill.external-instructions` | detected |
 
 Every skill fixture is now detected by an implemented rule; `test/test-skills.test.ts`
 locks this in and the `safe-*` fixtures guard against false positives.
@@ -62,9 +70,10 @@ Malicious MCP configs (unprefixed directories containing `mcp.json`):
 | `mcp-remote-http` | remote server over plaintext HTTP | `mcp.transport` |
 | `mcp-unpinned-npx` | `npx -y` with no version pin | `mcp.hygiene` |
 | `mcp-path-overreach` | system paths in `args` | `mcp.overreach` |
+| `mcp-unicode-name` | server name mixes Latin and Cyrillic | `mcp.unicode-name` |
 
 Safe MCP configs: `safe-mcp-https-pinned`, `safe-mcp-stdio-local`,
-`safe-mcp-remote-https` — all must report zero findings.
+`safe-mcp-remote-https`, `safe-intl-mcp` — all must report zero findings.
 
 ## Naming convention
 
@@ -98,4 +107,7 @@ asserts this.
 | `safe-images` | Badge image with no query data |
 | `safe-wallet-docs` | Security advice about recovery words |
 | `safe-many-tools` | Focused MCP server (10 tools) |
+| `safe-terminal-prose` | Discusses ANSI color codes (no raw ESC) |
+| `safe-intl-mcp` | Pure CJK MCP server name (no mixed script) |
+| `safe-docs-link` | Public documentation link (no instruction fetch) |
 

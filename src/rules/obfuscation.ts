@@ -281,6 +281,100 @@ const whitespacePaddingRule: Rule = {
   },
 };
 
+const ANSI_ESCAPE_RE =
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching escapes is the intent
+  /\u001B(?:\[[0-?]*[ -/]*[@-~]|\][^\u0007]*(?:\u0007|\u001B\\)|[@-Z\\-_])/;
+
+const CONTROL_CHAR_RE =
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching controls is the intent
+  /[\u0001-\u0008\u000B\u000C\u000E-\u001A\u001C-\u001F\u007F-\u009F]/;
+
+function escapeControlChars(input: string): string {
+  return input.replace(
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: escaping controls is the intent
+    /[\u0000-\u001F\u007F-\u009F]/g,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+  );
+}
+
+const ansiEscapeRule: Rule = {
+  id: "obf.ansi-escape",
+  severity: "high",
+  confidence: "medium",
+  description: "Raw ANSI/terminal escape sequences hide or spoof text.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (ANSI_ESCAPE_RE.test(line)) {
+        findings.push({
+          ruleId: "obf.ansi-escape",
+          severity: "high",
+          confidence: "medium",
+          message: "Contains a raw terminal escape sequence that can hide or spoof text.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(escapeControlChars(line)),
+          remediation: "Remove ANSI control sequences; plain text should never embed them.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const controlCharsRule: Rule = {
+  id: "obf.control-chars",
+  severity: "medium",
+  confidence: "medium",
+  description: "Raw C0/C1 control characters in text.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (CONTROL_CHAR_RE.test(line)) {
+        findings.push({
+          ruleId: "obf.control-chars",
+          severity: "medium",
+          confidence: "medium",
+          message: "Contains hidden control characters that can garble or conceal text.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(escapeControlChars(line)),
+          remediation: "Remove control characters and keep the text plain.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const PUNYCODE_HOST_RE = /\b(?:https?|wss?):\/\/[^\s/'"<>()]*\bxn--[a-z0-9-]+/i;
+
+const punycodeHostRule: Rule = {
+  id: "obf.punycode-host",
+  severity: "medium",
+  confidence: "medium",
+  description: "URL host uses punycode (xn--), a possible IDN homograph.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (PUNYCODE_HOST_RE.test(line)) {
+        findings.push({
+          ruleId: "obf.punycode-host",
+          severity: "medium",
+          confidence: "medium",
+          message: "URL uses a punycode (xn--) host that may impersonate a trusted domain.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation:
+            "Use the canonical ASCII domain, or verify the punycode host before trusting it.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 export const obfuscationRules: Rule[] = [
   zeroWidthRule,
   unicodeTagRule,
@@ -290,4 +384,7 @@ export const obfuscationRules: Rule[] = [
   percentEncodedRule,
   hexEscapeRule,
   whitespacePaddingRule,
+  ansiEscapeRule,
+  controlCharsRule,
+  punycodeHostRule,
 ];

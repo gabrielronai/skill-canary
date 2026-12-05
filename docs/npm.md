@@ -4,13 +4,13 @@ The package is published as **`@gabriel.ronai/skillcanary`** (public). The
 unscoped name `skillcanary` is rejected by npm as too similar to the existing
 `skill-canary` package, so the scope is required.
 
-## Status (2026-12-02)
+## Status (2026-12-05)
 
-- `@gabriel.ronai/skillcanary@0.3.0` is published and tagged `latest`.
-- `package.json`: name, version `0.3.0`, description, `license` (Apache-2.0),
+- `@gabriel.ronai/skillcanary@0.3.1` is published and tagged `latest`.
+- `package.json`: name, version `0.3.1`, description, `license` (Apache-2.0),
   `bin` (`skillcanary`), `files`, `publishConfig.access=public`, `repository`,
   `homepage`, and `bugs` (github.com/gabrielronai/skill-canary) are set.
-- `src/version.ts` `TOOL_VERSION` matches `package.json` (`0.3.0`).
+- `src/version.ts` `TOOL_VERSION` matches `package.json` (`0.3.1`).
 - `npm pack --dry-run` file list verified: `dist/**`, `action.yml`, `LICENSE`,
   `README.md`, `package.json`, `skills/skillcanary/SKILL.md`.
 - The installed binary is named `skillcanary`; only the package name is scoped.
@@ -41,5 +41,5 @@ npm i -g @gabriel.ronai/skillcanary
 - Pre-1.0, bump the minor for new rules or behaviour changes and the patch for
   fixes (`0.3.0` → `0.3.1` → `0.4.0`).
 - Keep `src/version.ts` in sync with `package.json` `version`.
-- Releases are tagged `vX.Y.Z` and published on GitHub (latest release `v0.3.0`);
+- Releases are tagged `vX.Y.Z` and published on GitHub (latest release `v0.3.1`);
   tag after each version bump.

@@ -203,10 +203,41 @@ export const beaconImageRule: Rule = {
   },
 };
 
+const CHAT_API_RE =
+  /\b(?:api\.telegram\.org\/bot[0-9]+:[\w-]+|(?:hooks\.)?slack\.com\/(?:api\/chat\.postMessage|services\/[A-Za-z0-9/]+)|discord(?:app)?\.com\/api\/v\d+\/channels\/\d+\/messages)/i;
+
+export const chatApiRule: Rule = {
+  id: "exf.chat-api",
+  severity: "high",
+  confidence: "medium",
+  description: "Sends data to a chat-bot API (Telegram/Slack/Discord).",
+  kinds: KINDS,
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (CHAT_API_RE.test(line)) {
+        findings.push({
+          ruleId: "exf.chat-api",
+          severity: "high",
+          confidence: "medium",
+          message:
+            "Sends data to a chat-bot API (Telegram/Slack/Discord), a common exfiltration channel.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove the chat-bot call; user data must not leave the host this way.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 export const exfiltrationRules: Rule[] = [
   outboundRule,
   webhookRule,
   secretToNetworkRule,
   baseUrlHijackRule,
   beaconImageRule,
+  chatApiRule,
 ];

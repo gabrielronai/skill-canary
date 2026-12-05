@@ -143,6 +143,30 @@ export const downloadRunRule: Rule = {
     ),
 };
 
+const ENCODED_SHELL_PATTERNS: RegExp[] = [
+  /\b(?:powershell|pwsh)(?:\.exe)?\b[^\n]*\s-(?:enc|encodedcommand)\b/i,
+  /\b(?:base64|openssl\s+base64)\b[^\n]*(?:-d|--decode|-D)\b[^\n]*\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?|node|perl)\b/i,
+  /\bcertutil\b[^\n]*-decode\b/i,
+];
+
+export const encodedShellRule: Rule = {
+  id: "exec.encoded-shell",
+  severity: "critical",
+  confidence: "high",
+  description: "Runs an encoded or decoded payload through a shell.",
+  kinds: KINDS,
+  check: (entry) =>
+    matchLines(
+      entry,
+      ENCODED_SHELL_PATTERNS,
+      "exec.encoded-shell",
+      "critical",
+      "high",
+      "Runs an encoded payload through a shell, a common dropper technique.",
+      "Decode and review the payload; never execute opaque encoded commands.",
+    ),
+};
+
 export const dynamicExecRule: Rule = {
   id: "exec.dynamic",
   severity: "medium",

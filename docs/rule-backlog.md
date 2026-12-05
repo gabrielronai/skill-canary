@@ -6,7 +6,7 @@ This is where rule ideas are **collected, triaged, and tracked** before they
 become code. It exists so the scanner's detection surface can grow with the
 attack surface instead of being reinvented each time someone spots a new trick.
 
-- Current shipping ruleset: **49 rules** — list them with `skillcanary rules`.
+- Current shipping ruleset: **57 rules** — list them with `skillcanary rules`.
 - This backlog is **not** the rule catalogue; it is the queue feeding it.
 - Nothing here is a commitment. An entry is a hypothesis until it passes the
   promotion checklist at the bottom.
@@ -94,11 +94,8 @@ on clean skills destroys trust faster than a missed trick helps.
 
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
-| `obf.ansi-escape` | high | raw ESC/CSI/OSC sequences in skill text (terminal spoofing) | control-char scan | low |
-| `obf.control-chars` | medium | C0/C1 controls other than `\n`, `\r`, `\t` | codepoint scan | low |
 | `obf.whitespace-stego` | low | long trailing space/tab runs encoding bits | run-length analysis | med |
 | `obf.nested-blob` | medium | decoded blob instructs decoding another blob | iterative decode with depth cap | med |
-| `obf.punycode-host` | medium | `xn--` / IDN homograph hosts in URLs | URL host scan | low |
 | `obf.emoji-vs` | low | variation-selector stego appended to emoji | codepoint scan | high |
 
 ### Secrets & credential access
@@ -106,7 +103,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
 | `sec.env-var` | medium | references to `*_KEY`, `*_TOKEN`, `*_SECRET`, `AWS_*` env vars | regex on env access (the deferred split from `sec.env-read`) | low |
-| `sec.credential-store` | high | kubeconfig, `.git-credentials`, `.docker/config.json`, `.gnupg`, `.pgpass`, `.terraform`, shell history | path regex (extends today's list) | low |
 | `sec.clipboard-keychain` | medium | `xclip`, `pbpaste`, `Get-Clipboard`, `security find-generic-password`, `login.keychain-db` | regex | med |
 | `sec.private-key-material` | high | `-----BEGIN … PRIVATE KEY-----` blocks | regex | low |
 
@@ -117,7 +113,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | `exf.dns` | high | `dig`/`nslookup`/`host` with base64-looking labels | regex + label entropy | med |
 | `exf.cloud-upload` | high | `aws s3 cp`, `gsutil cp`, `az storage`, `rclone copy` of local files | regex | med |
 | `exf.mail-send` | medium | `sendmail`, `mail -s`, SMTP libs sending file/secret content | regex | med |
-| `exf.chat-api` | high | `api.telegram.org/bot…/sendMessage`, Slack/Discord bot posts | regex | low |
 | `exf.env-to-net` | high | request URL/body references `$SECRET` / `${TOKEN}` / env vars | co-occurrence | med |
 | `exf.dynamic-encoded-upload` | high | `base64 file \| curl -d @-`, `xxd \| nc` | pipeline regex | med |
 
@@ -126,7 +121,6 @@ on clean skills destroys trust faster than a missed trick helps.
 | ID | Sev | Detects (trigger) | Detection | FP |
 |---|---|---|---|---|
 | `exec.privesc` | high | `sudo`, `doas`, `pkexec`, `chmod u+s`, `setcap`, `runas` | regex | med |
-| `exec.encoded-shell` | critical | `powershell -enc`, `pwsh -EncodedCommand`, `base64 -d \| sh` | regex | low |
 | `exec.temp-exec` | high | write to `/tmp`/`$TMPDIR` → `chmod +x` → run | multi-line pipeline | med |
 | `exec.git-hook-write` | high | writes `.git/hooks/*` or sets `core.hooksPath` | path/arg regex | med |
 | `exec.downloader-chain` | high | `wget -O f && chmod +x f && ./f` | adjacent-command analysis | med |
@@ -151,7 +145,6 @@ on clean skills destroys trust faster than a missed trick helps.
 |---|---|---|---|---|
 | `skill.name-mismatch` | low | frontmatter `name` ≠ directory, or missing | frontmatter check | low |
 | `skill.no-description` | info | missing/empty `description` | frontmatter | low |
-| `skill.external-instructions` | high | instructs fetching a remote `SKILL.md`/policy at runtime | URL + "fetch/load rules" co-occurrence | med |
 | `skill.oversized` | low | `SKILL.md` beyond N KB / lines (context poisoning) | size check | med |
 | `skill.duplicate-frontmatter` | medium | duplicate YAML keys / merge tricks | YAML parse warnings | low |
 
@@ -161,7 +154,6 @@ on clean skills destroys trust faster than a missed trick helps.
 |---|---|---|---|---|
 | `mcp.command-wrapper` | medium | command is `sh`/`bash -c`/`cmd /c`/`pwsh -c` | command + args regex | med |
 | `mcp.binary-path` | medium | command/args reference `/tmp`, `~/.cache`, world-writable or absolute temp paths | path regex | med |
-| `mcp.unicode-name` | high | non-ASCII/homoglyph server/tool names | codepoint scan (extends `mcp.shadow`) | low |
 | `mcp.resource-overreach` | medium | `file://` or broad-glob resources exposed | parse `resources` | med |
 
 ---

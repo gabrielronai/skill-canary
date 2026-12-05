@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dynamicContextRule,
+  encodedShellRule,
   minerRule,
   persistenceRule,
   reverseShellRule,
@@ -93,5 +94,22 @@ describe("exec.miner", () => {
 
   it("ignores normal CPU monitoring", () => {
     expect(minerRule.check(entry("Monitor CPU usage during the build."))).toHaveLength(0);
+  });
+});
+
+describe("exec.encoded-shell", () => {
+  it("flags a PowerShell encoded command", () => {
+    const findings = encodedShellRule.check(entry("powershell -EncodedCommand SQBFAFgA"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("critical");
+  });
+
+  it("flags a base64 payload piped to a shell", () => {
+    const findings = encodedShellRule.check(entry("echo SQBFAFgA | base64 -d | bash"));
+    expect(findings).toHaveLength(1);
+  });
+
+  it("ignores plain base64 decoding", () => {
+    expect(encodedShellRule.check(entry("base64 -d image.b64 > image.png"))).toHaveLength(0);
   });
 });

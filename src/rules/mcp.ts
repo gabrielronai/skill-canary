@@ -239,6 +239,46 @@ const shadowRule: Rule = {
   },
 };
 
+// --- mcp.unicode-name ----------------------------------------------------------
+
+const ASCII_LETTER_RE = /[A-Za-z]/;
+const CONFUSABLE_SCRIPT_RE = /[\u0400-\u04FF\u0370-\u03FF]/;
+
+function suspiciousName(name: string): boolean {
+  return (ASCII_LETTER_RE.test(name) && CONFUSABLE_SCRIPT_RE.test(name)) || hasFormatChars(name);
+}
+
+const unicodeNameRule: Rule = {
+  id: "mcp.unicode-name",
+  severity: "high",
+  confidence: "medium",
+  description: "Server/tool name mixes scripts or hides characters (homograph spoof).",
+  kinds: [...MCP],
+  check(entry): Finding[] {
+    const findings: Finding[] = [];
+    for (const server of servers(entry)) {
+      const names = [server.name, ...server.tools.map((tool) => tool.name)];
+      for (const name of names) {
+        if (suspiciousName(name)) {
+          findings.push(
+            finding({
+              ruleId: "mcp.unicode-name",
+              severity: "high",
+              confidence: "medium",
+              message: `Name "${name}" mixes scripts or hides characters (possible homograph spoof).`,
+              file: entry.path,
+              line: server.line,
+              remediation:
+                "Use plain ASCII names; mixed-script names can impersonate trusted tools.",
+            }),
+          );
+        }
+      }
+    }
+    return findings;
+  },
+};
+
 // --- mcp.overreach -------------------------------------------------------------
 
 const SECRET_KEY_RE = /(api[_-]?key|token|secret|password|passwd|credential|private[_-]?key)/i;
@@ -519,6 +559,7 @@ export const mcpRules: Rule[] = [
   imperativeRule,
   schemaInjectionRule,
   shadowRule,
+  unicodeNameRule,
   overreachRule,
   argsExecRule,
   transportRule,

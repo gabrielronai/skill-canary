@@ -3,8 +3,10 @@
 Copy-paste commands for running the scanner in each shell. See
 [`usage.md`](./usage.md) for what it scans and how to read output.
 
-The CLI is not published to npm yet, so commands run the built file
-(`dist/bin.js`). Once published it becomes `npx <pkg> scan <path>`.
+The CLI is published on npm as `@gabriel.ronai/skillcanary`. The commands
+below use the built file (`dist/bin.js`) after a local `npm run build`; replace
+`node dist/bin.js` with `npx @gabriel.ronai/skillcanary` to run the published
+package instead.
 
 ## One-time setup (all shells)
 

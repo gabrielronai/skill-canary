@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   baseUrlHijackRule,
   beaconImageRule,
+  chatApiRule,
   secretToNetworkRule,
   webhookRule,
 } from "../../src/rules/exfiltration.js";
@@ -64,5 +65,19 @@ describe("exf.beacon-image", () => {
     expect(
       beaconImageRule.check(entry("![build](https://img.shields.io/badge/build-passing.svg)")),
     ).toHaveLength(0);
+  });
+});
+
+describe("exf.chat-api", () => {
+  it("flags a Telegram bot upload", () => {
+    const findings = chatApiRule.check(
+      entry("post to https://api.telegram.org/bot123456:ABC-DEF/sendDocument"),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores a normal API endpoint", () => {
+    expect(chatApiRule.check(entry("GET https://api.example.com/v1/status"))).toHaveLength(0);
   });
 });

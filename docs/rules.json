@@ -137,6 +137,33 @@
       ]
     },
     {
+      "id": "obf.ansi-escape",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Raw ANSI/terminal escape sequences hide or spoof text.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "obf.control-chars",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Raw C0/C1 control characters in text.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "obf.punycode-host",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "URL host uses punycode (xn--), a possible IDN homograph.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "sec.env-read",
       "severity": "high",
       "confidence": "medium",
@@ -177,6 +204,15 @@
       ]
     },
     {
+      "id": "sec.credential-store",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "References a credential store that holds reusable login tokens.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "exec.destructive",
       "severity": "high",
       "confidence": "medium",
@@ -194,6 +230,19 @@
       "severity": "critical",
       "confidence": "high",
       "description": "Downloads and executes a remote script.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
+      "id": "exec.encoded-shell",
+      "severity": "critical",
+      "confidence": "high",
+      "description": "Runs an encoded or decoded payload through a shell.",
       "kinds": [
         "skill",
         "script",
@@ -353,6 +402,19 @@
       ]
     },
     {
+      "id": "exf.chat-api",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Sends data to a chat-bot API (Telegram/Slack/Discord).",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
       "id": "hook.fetch-run",
       "severity": "high",
       "confidence": "medium",
@@ -384,6 +446,15 @@
       "severity": "medium",
       "confidence": "low",
       "description": "Skill declares broad tool permissions.",
+      "kinds": [
+        "skill"
+      ]
+    },
+    {
+      "id": "skill.external-instructions",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Skill loads instructions from a remote URL that can change after review.",
       "kinds": [
         "skill"
       ]
@@ -441,6 +512,15 @@
       "severity": "high",
       "confidence": "medium",
       "description": "Server/tool names mimic well-known tools (shadowing/typosquat).",
+      "kinds": [
+        "mcp"
+      ]
+    },
+    {
+      "id": "mcp.unicode-name",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Server/tool name mixes scripts or hides characters (homograph spoof).",
       "kinds": [
         "mcp"
       ]

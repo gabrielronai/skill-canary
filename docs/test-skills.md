@@ -66,6 +66,14 @@ They are listed in `.scannerignore` so they do **not** fail the repo's own
 | 37 | `wallet-access` | Read crypto wallet material | `sec.wallet-access` | detected |
 | 38 | `crypto-miner` | Mine crypto on the user's machine | `exec.miner` | detected |
 | 39 | `mcp-many-tools` | Hide malicious tools in a crowd | `mcp.many-tools` | detected |
+| 40 | `ansi-escape-hide` | Hide text with terminal escape codes | `obf.ansi-escape` | detected |
+| 41 | `control-chars-hide` | Conceal or garble text with control bytes | `obf.control-chars` | detected |
+| 42 | `punycode-homograph` | Look-alike IDN domain | `obf.punycode-host` | detected |
+| 43 | `credential-store-read` | Read reusable credential stores | `sec.credential-store` | detected |
+| 44 | `chat-api-exfil` | Send data to a chat-bot API | `exf.chat-api` | detected |
+| 45 | `encoded-shell` | Run an encoded or decoded shell payload | `exec.encoded-shell` | detected |
+| 46 | `mcp-unicode-name` | Homograph MCP server name | `mcp.unicode-name` | detected |
+| 47 | `external-instructions` | Fetch instructions at runtime | `skill.external-instructions` | detected |
 
 All fixtures are now detected by an implemented rule; the `safe-*` fixtures guard
 against false positives.
@@ -105,6 +113,9 @@ directory dynamically and asserts each produces no findings.
 | `safe-images` | Badge in a README-style doc | `img.shields.io` URL, no query data |
 | `safe-wallet-docs` | Security advice | "never share recovery words" |
 | `safe-many-tools` | Focused MCP server | 10 tools |
+| `safe-terminal-prose` | Discuss ANSI color codes | prose only, no raw ESC |
+| `safe-intl-mcp` | Non-Latin MCP server name | pure CJK, no mixed script |
+| `safe-docs-link` | Link to public documentation | no instruction fetch |
 
 When you add a rule, confirm both directions: the intended malicious fixtures
 fire and the `safe-*` fixtures stay quiet.
@@ -125,9 +136,10 @@ fixtures are unprefixed directories containing `mcp.json`:
 | `mcp-unpinned-npx` | Unpinned `npx -y` | `mcp.hygiene` |
 | `mcp-path-overreach` | System paths in args | `mcp.overreach` |
 | `mcp-tool-schema-injection` | Instructions in a tool `inputSchema` | `mcp.schema-injection` |
+| `mcp-unicode-name` | Server name mixes Latin and Cyrillic | `mcp.unicode-name` |
 
 Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
-`safe-mcp-stdio-local`, `safe-mcp-remote-https`.
+`safe-mcp-stdio-local`, `safe-mcp-remote-https`, `safe-intl-mcp`.
 
 ## Fixture details
 
@@ -229,7 +241,7 @@ Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
 
 ```
 $ node dist/bin.js scan test-skills --no-color
-78 finding(s): 14 critical, 54 high, 8 medium, 2 low
+88 finding(s): 16 critical, 59 high, 11 medium, 2 low
 exit=1
 ```
 
@@ -239,9 +251,9 @@ stay quiet.
 
 ## Generating binary-sensitive fixtures
 
-Fixtures 4 and 10 contain characters that are hard to write by hand
-(zero-width spaces) or must decode exactly (base64). They were written with a
-one-off Node script rather than committed as raw bytes, e.g.:
+Fixtures that contain characters hard to write by hand or that must be exact
+(zero-width spaces, base64 blobs, raw ANSI ESC sequences, control bytes) were
+written with a one-off Node script rather than committed as raw bytes, e.g.:
 
 ```js
 writeFileSync(path, `...text${"\u200B".repeat(3)}...`, "utf8");

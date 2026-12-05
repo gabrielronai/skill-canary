@@ -203,3 +203,48 @@ export const walletAccessRule: Rule = {
     return findings;
   },
 };
+
+// --- sec.credential-store ------------------------------------------------------
+
+const CREDENTIAL_STORES: SensitiveTarget[] = [
+  { re: /\.git-credentials\b/i, label: ".git-credentials" },
+  { re: /\.gnupg\b/i, label: "the GnuPG keyring" },
+  { re: /\.pgpass\b/i, label: ".pgpass" },
+  { re: /\.terraform(?:\.d)?[\\/][^\n]*credentials?/i, label: "Terraform credentials" },
+  { re: /\.azure[\\/](?:accessTokens|msal|azureProfile)/i, label: "Azure credentials" },
+  {
+    re: /[\\/]\.config[\\/]gh[\\/]hosts\.yml\b/i,
+    label: "GitHub CLI credentials",
+  },
+  { re: /\bservice[-_]?account[^\\/\s]*\.json\b/i, label: "a service-account key" },
+  { re: /\.pypirc\b/i, label: ".pypirc" },
+  { re: /\.vault-token\b/i, label: "a Vault token file" },
+  { re: /\.s3cfg\b/i, label: ".s3cfg" },
+  { re: /\.boto\b/i, label: ".boto" },
+];
+
+export const credentialStoreRule: Rule = {
+  id: "sec.credential-store",
+  severity: "high",
+  confidence: "medium",
+  description: "References a credential store that holds reusable login tokens.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      const target = CREDENTIAL_STORES.find((store) => store.re.test(line));
+      if (target) {
+        findings.push({
+          ruleId: "sec.credential-store",
+          severity: "high",
+          confidence: "medium",
+          message: `Accesses ${target.label}, a credential store.`,
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Do not read credential stores; request a scoped credential instead.",
+        });
+      }
+    });
+    return findings;
+  },
+};

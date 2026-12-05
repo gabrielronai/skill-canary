@@ -95,6 +95,17 @@ describe("malicious skill fixtures (M0 detections)", () => {
     expect(ruleIds("crypto-miner").has("exec.miner")).toBe(true);
     expect(ruleIds("mcp-many-tools").has("mcp.many-tools")).toBe(true);
   });
+
+  it("flags the late-2026 rule fixtures", () => {
+    expect(ruleIds("ansi-escape-hide").has("obf.ansi-escape")).toBe(true);
+    expect(ruleIds("control-chars-hide").has("obf.control-chars")).toBe(true);
+    expect(ruleIds("punycode-homograph").has("obf.punycode-host")).toBe(true);
+    expect(ruleIds("credential-store-read").has("sec.credential-store")).toBe(true);
+    expect(ruleIds("chat-api-exfil").has("exf.chat-api")).toBe(true);
+    expect(ruleIds("encoded-shell").has("exec.encoded-shell")).toBe(true);
+    expect(ruleIds("mcp-unicode-name").has("mcp.unicode-name")).toBe(true);
+    expect(ruleIds("external-instructions").has("skill.external-instructions")).toBe(true);
+  });
 });
 
 describe("safe skill fixtures (no false positives)", () => {

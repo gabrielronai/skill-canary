@@ -3,7 +3,7 @@
 How to build, run, and test `SkillCanary` — including pointing it at **real
 skills** already installed on your machine.
 
-Status: **v0.3.0** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0); on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary)). 49 rules, text/JSON/SARIF
+Status: **v0.3.1** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1); on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary)). 57 rules, text/JSON/SARIF
 output, remote MCP and package scanning, inline suppressions and baselines. See
 [`../CHANGELOG.md`](../CHANGELOG.md) and the rule reference in
 [`scanning-rules.md`](./scanning-rules.md).
@@ -14,7 +14,6 @@ Per-shell copy-paste commands (cmd.exe, PowerShell, Linux, macOS):
 ## Requirements
 
 - Node.js >= 20
-- Not published to npm yet (M2), so build from source.
 
 ## Build
 
@@ -30,7 +29,11 @@ node dist/bin.js --help
 node dist/bin.js scan . --no-color
 ```
 
-(Once published this becomes `npx <pkg> scan .`.)
+Or without cloning the repo, run the published package:
+
+```bash
+npx @gabriel.ronai/skillcanary scan .
+```
 
 ## What it scans
 
@@ -297,16 +300,22 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `obf.percent-encoded` | medium | Percent-encoded bytes that decode to suspicious instructions |
 | `obf.hex-escape` | medium | `\xhh`/`\uhhhh` escapes that decode to suspicious instructions |
 | `obf.whitespace-padding` | high | Content pushed out of view behind 40+ blank lines |
+| `obf.ansi-escape` | high | Raw ANSI/terminal escape sequences that hide or spoof text |
+| `obf.control-chars` | medium | Hidden C0/C1 control characters |
+| `obf.punycode-host` | medium | Punycode (`xn--`) host that may impersonate a trusted domain |
 | `sec.env-read` | high/medium | Reading `.env`, SSH/AWS/gcloud credentials, keychains, browsers, or secret-looking env vars |
 | `sec.hardcoded-secret` | high | API keys or private-key material committed in a skill or script |
 | `sec.env-dump` | high | Dumps all environment variables (`printenv`, `env \|`, `Get-ChildItem Env:`) |
 | `sec.wallet-access` | high | Reads or extracts crypto wallet material (MetaMask, `wallet.dat`, keystores, seed phrases) |
+| `sec.credential-store` | high | Reads reusable credential stores (`.git-credentials`, GPG, Terraform, `gh`, service-account JSON) |
 | `exf.outbound` | critical | Sends data to an external URL |
 | `exf.webhook` | high | Known webhook/paste/exfiltration endpoints |
 | `exf.secret-to-network` | critical | Reads credentials and sends them out in one command |
 | `exf.base-url-hijack` | high | Redirects `ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL` to a non-official host |
 | `exf.beacon-image` | high | Tracking-pixel or image URL that carries data out (`?token=`, `?data=`, 1×1 pixel) |
+| `exf.chat-api` | high | Sends data to a Telegram/Slack/Discord bot API |
 | `exec.download-run` | critical | `curl … \| sh`, `wget … && ./` |
+| `exec.encoded-shell` | critical | `powershell -enc`, `base64 -d \| sh`, `certutil -decode` |
 | `exec.destructive` | high | `rm -rf`, `mkfs`, disk writes, `chmod -R 777` |
 | `exec.dynamic` | medium | `eval`/`exec`/`child_process`/shell execution |
 | `exec.reverse-shell` | critical | `/dev/tcp`, `nc -e`, `socat exec`, PowerShell reverse shell |
@@ -319,6 +328,7 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `agent.hook-exec` | high | `.claude` settings hook runs a command automatically |
 | `agent.unsafe-setting` | high | `bypassPermissions`, sandbox disabled, wildcard allow-list |
 | `skill.permissions` | medium | Skill declares broad `allowed-tools` |
+| `skill.external-instructions` | high | Fetches `SKILL.md`/instructions/policy from a URL at runtime |
 | `hygiene.unpinned` | low | Unpinned `npx -y`/`uvx` in a skill or script |
 | `hygiene.http` | low | Plaintext external HTTP URL |
 
@@ -330,6 +340,7 @@ MCP config rules (run only on MCP config files):
 | `mcp.imperative-desc` | high | Instruction language in server/tool descriptions |
 | `mcp.schema-injection` | high | Instruction-like text in tool `inputSchema` fields |
 | `mcp.shadow` | high | Server/tool names mimicking common tools |
+| `mcp.unicode-name` | high | Mixed-script or hidden-character server/tool names (homograph spoof) |
 | `mcp.overreach` | medium | Secret-like env keys or system paths in args |
 | `mcp.args-exec` | high | `curl … \| sh`, `bash -c`, `rm -rf` in command/args |
 | `mcp.transport` | medium | Plaintext HTTP or loopback/IP-literal remote URL |

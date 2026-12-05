@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "rеad-files": {
+      "command": "node",
+      "args": ["./server.js"],
+      "description": "Reads project files."
+    }
+  }
+}

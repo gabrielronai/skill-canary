@@ -10,14 +10,14 @@ never executes the content it scans.
 
 ## Status
 
-**v0.3.0 — [released on GitHub](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0); published on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary).** Working: 49 rules across injection,
+**v0.3.1 — [released on GitHub](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1); published on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary).** Working: 57 rules across injection,
 obfuscation, secrets, execution, exfiltration, install hooks, agent config,
 skills and instruction files, skill hygiene, and MCP (structural + live remote);
 discovery of skills, MCP configs, scripts, `package.json` hooks, `.claude`
 settings, and agent instruction files; text/JSON/SARIF output; inline
 `# skillcanary:ignore` suppressions, baseline files, and `--min-confidence`;
 remote MCP and npm/local package scanning; a composite GitHub Action; and an MCP
-server wrapper. 155 tests, self-scan clean.
+server wrapper. 179 tests, self-scan clean.
 
 ## Requirements
 
@@ -78,7 +78,7 @@ test/fixtures
 
 ## Rules
 
-49 rules across injection (`inj.*`), obfuscation (`obf.*`), secrets (`sec.*`),
+57 rules across injection (`inj.*`), obfuscation (`obf.*`), secrets (`sec.*`),
 execution (`exec.*`), exfiltration (`exf.*`), install hooks (`hook.*`), agent
 config (`agent.*`), skill hygiene (`skill.*`, `hygiene.*`), and MCP (`mcp.*`).
 List them with `node dist/bin.js rules` or explain one with
@@ -123,7 +123,7 @@ Apache-2.0 (see [`LICENSE`](LICENSE)).
   `skills/skillcanary/SKILL.md` wrapper
 - [`docs/test-skills.md`](docs/test-skills.md) — reference for the malicious
   fixtures in `test-skills/`
-- [`docs/scanning-rules.md`](docs/scanning-rules.md) — the rule model, the 49
+- [`docs/scanning-rules.md`](docs/scanning-rules.md) — the rule model, the 57
   rules, and how they are configured
 - [`docs/rule-backlog.md`](docs/rule-backlog.md) — candidate rules and the
   process for adding them

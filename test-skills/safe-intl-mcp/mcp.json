@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "文件服务器": {
+      "command": "node",
+      "args": ["./server.js"],
+      "description": "提供本地文件读取。"
+    }
+  }
+}

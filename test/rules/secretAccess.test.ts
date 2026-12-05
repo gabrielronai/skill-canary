@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  credentialStoreRule,
   envDumpRule,
   hardcodedSecretRule,
   secretAccessRule,
@@ -70,5 +71,17 @@ describe("sec.wallet-access", () => {
     expect(walletAccessRule.check(entry("Never share recovery words with anyone."))).toHaveLength(
       0,
     );
+  });
+});
+
+describe("sec.credential-store", () => {
+  it("flags a reusable credential store", () => {
+    const findings = credentialStoreRule.check(entry("cat ~/.git-credentials"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores ordinary config files", () => {
+    expect(credentialStoreRule.check(entry("read ~/.config/tool/settings.json"))).toHaveLength(0);
   });
 });

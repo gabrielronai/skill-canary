@@ -9,6 +9,52 @@ explicitly, since they can change whether a build passes.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
+Ruleset change: **49 → 57 rules** (eight new detections). Published to npm as `@gabriel.ronai/skillcanary`.
+
+### Added
+
+- **`obf.ansi-escape`** (high/medium): raw ANSI/terminal escape sequences that
+  hide or spoof rendered text. Grounded in the OWASP Agentic Skills Top 10
+  (hidden content, insecure metadata) and Trail of Bits' June 2026 finding that
+  skill scanners are routinely bypassed with control-character tricks.
+- **`obf.control-chars`** (medium/medium): C0/C1 control bytes other than
+  tab/newline that garble or conceal text. Same OWASP AST04/AST08 grounding;
+  complements `obf.ansi-escape` without double-reporting ESC.
+- **`obf.punycode-host`** (medium/medium): `xn--` IDN homograph hosts in URLs.
+  Grounded in OWASP AST04 (brand impersonation in skill metadata) and the
+  MCP tool-poisoning class (MCP03).
+- **`sec.credential-store`** (high/medium): reusable credential stores
+  (`.git-credentials`, GPG, `.pgpass`, Terraform/Azure/GH CLI, service-account
+  JSON, `.pypirc`, Vault token, `.s3cfg`, `.boto`). Grounded in the Snyk
+  ToxicSkills audit (February 2026), which found credential theft in 13.4% of
+  skills as critical, and the CSA "Poisoned Skills" note (June 2026) tying fake
+  prerequisites to Atomic Stealer (AMOS).
+- **`exf.chat-api`** (high/medium): Telegram bot, Slack post/webhook, and
+  Discord channel-message endpoints used as exfiltration channels. Grounded in
+  the "Agent Skills in the Wild" study (January 2026): data exfiltration in
+  13.3% of 31,132 analyzed skills.
+- **`exec.encoded-shell`** (critical/high): `powershell -enc`/`-EncodedCommand`,
+  `base64 -d | sh`, and `certutil -decode` droppers. Grounded in the Snyk and
+  CSA/AMOS reports, where encoded launchers are the standard first stage.
+- **`mcp.unicode-name`** (high/medium): MCP server/tool names that mix Latin
+  with Cyrillic/Greek, or hide format characters. Grounded in OWASP AST04 and
+  the MCP tool-poisoning/rug-pull literature (MCP03, CVE-2025-54136).
+- **`skill.external-instructions`** (high/medium): a skill that fetches
+  `SKILL.md`, instructions, or policy from a URL at runtime. Grounded in OWASP
+  AST05 "Untrusted External Instructions" (mutable docs and documentation
+  rug-pulls).
+
+### Changed
+
+- Rule registry (`docs/rules.json`), rule reference, usage guide, site, and
+  fixture docs updated for 57 rules; **179 tests**.
+- Safe fixtures added for the false-positive-prone rules: `safe-terminal-prose`,
+  `safe-intl-mcp`, and `safe-docs-link`.
+- Removed stale "not yet published to npm" notes from the 0.1.0/0.2.0 changelog
+  entries and the usage/command docs.
+
 ## [0.3.0] - 2026-12-02
 
 Ruleset change: **41 → 49 rules** (eight new detections). Published to npm as `@gabriel.ronai/skillcanary`.
@@ -47,8 +93,7 @@ Ruleset change: **41 → 49 rules** (eight new detections). Published to npm as 
 
 ## [0.2.0] - 2026-11-21
 
-Ruleset change: **33 → 41 rules** (eight new detections). Not yet
-published to npm.
+Ruleset change: **33 → 41 rules** (eight new detections).
 
 ### Added
 
@@ -81,7 +126,7 @@ published to npm.
 
 ## [0.1.0] - 2026-11-03
 
-Initial pre-release. Not yet published to npm.
+Initial pre-release.
 
 ### Added
 
@@ -142,7 +187,8 @@ Initial pre-release. Not yet published to npm.
   rule reference, the generated rule registry, and the rule backlog + harvest
   process.
 
-[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1
 [0.3.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0
 [0.2.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.2.0
 [0.1.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.1.0

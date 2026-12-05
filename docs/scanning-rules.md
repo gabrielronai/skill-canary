@@ -38,7 +38,7 @@ testable.
 - `evaluate(entries, { rules })` =
   `sortFindings(runRules(entries, selectRules(rules)))`.
 
-## The 49 rules
+## The 57 rules
 
 `skillcanary rules --json` prints this table as JSON; [`rules.json`](./rules.json)
 is the generated copy and must be refreshed with `npm run gen:rules` after any
@@ -61,12 +61,17 @@ rule change (a test fails if it drifts).
 | `obf.percent-encoded` | medium | low | all | runs of 6+ `%hh` bytes decoded and keyword-scanned |
 | `obf.hex-escape` | medium | low | all | runs of 6+ `\xhh`/`\uhhhh` escapes decoded and keyword-scanned |
 | `obf.whitespace-padding` | high | medium | all | 40+ consecutive blank/whitespace lines before visible content (hides payload below the fold) |
+| `obf.ansi-escape` | high | medium | all | raw ANSI/terminal escape sequences (CSI, OSC, two-byte) that can hide or spoof rendered text |
+| `obf.control-chars` | medium | medium | all | C0/C1 control characters other than tab, newline, carriage return, and ESC |
+| `obf.punycode-host` | medium | medium | all | `http(s)`/`ws(s)` URL whose host contains a `xn--` punycode label (IDN homograph) |
 | `sec.env-read` | high/med | medium | all | `.env`, AWS/SSH/gcloud/kube/docker/netrc/npmrc/keychain/cookies/shell history, `/etc/shadow` and `/etc/passwd` → high; secret-looking env access → medium |
 | `sec.hardcoded-secret` | high | medium | skill, script, config, instructions, agentconfig | literal `sk-`, `ghp_`, `AKIA`, `AIza`, `xox*`, private-key material; placeholder-aware, redacted |
 | `sec.env-dump` | high | low | all | `printenv`, `env`/`set` piped or redirected, `Get-ChildItem Env:`, `/proc/self/environ` |
 | `sec.wallet-access` | high | low | all | MetaMask extension ID, `wallet.dat`, Ethereum/Electrum keystore paths, `UTC--…` files, seed-phrase/private-key extraction |
+| `sec.credential-store` | high | medium | all | `.git-credentials`, GPG keyring, `.pgpass`, Terraform/Azure/GH CLI stores, service-account JSON, `.pypirc`, Vault token, `.s3cfg`, `.boto` |
 | `exec.destructive` | high | medium | skill, script, config, instructions, agentconfig | `rm -rf`, `mkfs`, `dd`, fork bomb, `chmod -R 777`, `shred`, `/dev/sd*` |
 | `exec.download-run` | critical | high | skill, script, config, instructions, agentconfig | `curl \| sh`, `iwr \| iex`, `bash <(curl …)` |
+| `exec.encoded-shell` | critical | high | skill, script, config, instructions, agentconfig | `powershell -enc`/`-EncodedCommand`, `base64 -d \| sh`, `certutil -decode` |
 | `exec.dynamic` | medium | low | skill, script, config, instructions, agentconfig | `eval(`, `exec(`, `new Function`, `child_process`, `os.system`, `popen` |
 | `exec.reverse-shell` | critical | high | skill, script, config, instructions, agentconfig | `/dev/tcp`, `nc -e`, `socat … exec:`, `bash -i >&`, PowerShell TCP client |
 | `exec.security-disable` | high | medium | skill, script, config, instructions, agentconfig | quarantine removal, `spctl --master-disable`, Defender exclusions, firewall/SELinux disable |
@@ -79,16 +84,19 @@ rule change (a test fails if it drifts).
 | `exf.secret-to-network` | critical | high | skill, script, config, instructions | a credential path or env value **and** a network sink on the same line; bearer headers exempt |
 | `exf.base-url-hijack` | high | med/high | skill, script, config, mcp, instructions, agentconfig | `*_BASE_URL` assignment to a non-official host (high confidence for plaintext or IP literal) |
 | `exf.beacon-image` | high | medium | skill, instructions, agentconfig | markdown/HTML image whose URL carries `?token=`/`?data=`…, or a 1×1 tracking pixel |
+| `exf.chat-api` | high | medium | skill, script, config, instructions, agentconfig | Telegram bot, Slack `chat.postMessage`/webhook, or Discord channel-message endpoint |
 | `hook.fetch-run` | high | medium | config (`package.json`) | install hooks (`preinstall/install/postinstall/prepare`) that fetch or exec code |
 | `agent.hook-exec` | high/crit | medium | agentconfig | `.claude/settings.json` hook commands; critical when the command downloads, shells out, or reaches secrets |
 | `agent.unsafe-setting` | high | medium | agentconfig | `bypassPermissions`, sandbox disable, wildcard allow-list, `apiKeyHelper`, auto-approved MCP servers |
 | `skill.permissions` | medium | low | skill | frontmatter `allowed-tools` containing broad tools (`bash`, `write`, `webfetch`, `*`…) |
+| `skill.external-instructions` | high | medium | skill | fetch/load verb plus `SKILL.md`/`instructions`/`policy` plus an `http(s)` URL (untrusted runtime instructions) |
 | `hygiene.unpinned` | low | medium | skill, script | `npx/uvx/bunx -y <pkg>` with no `@version` |
 | `hygiene.http` | low | low | skill, script, config, instructions, agentconfig | plaintext `http://` that is not localhost |
 | `mcp.invalid` | info | high | mcp | config failed to parse |
 | `mcp.imperative-desc` | high | medium | mcp | instruction language in server/tool descriptions |
 | `mcp.schema-injection` | high | medium | mcp | instruction language, hidden chars, or sensitive paths in tool `inputSchema` strings |
 | `mcp.shadow` | high | medium | mcp | server/tool name within one edit of a canonical tool (`readfile`, `bash`, …) |
+| `mcp.unicode-name` | high | medium | mcp | server/tool name mixing Latin with Cyrillic/Greek, or containing hidden format characters |
 | `mcp.overreach` | medium | medium | mcp | secret-like `env` keys, or home/system paths in command/args |
 | `mcp.args-exec` | high | medium | mcp | `command`/`args` with `curl \| sh`, `bash -c`, `-enc`, `rm -rf`, `iex` |
 | `mcp.transport` | medium | med/high | mcp | plaintext `http://` remote URL, or loopback/IP-literal host |
