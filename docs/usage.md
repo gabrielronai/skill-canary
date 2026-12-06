@@ -376,6 +376,4 @@ scanning and package downloads are opt-in and guarded.
 
 ## Next
 
-Candidate rules and the harvest process live in
-[`rule-backlog.md`](./rule-backlog.md); the rule reference is
-[`scanning-rules.md`](./scanning-rules.md).
+The rule reference is [`scanning-rules.md`](./scanning-rules.md).

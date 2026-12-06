@@ -185,7 +185,7 @@ site/, action.yml, docs/
 
 - Rules are pure `check(entry: FileEntry): Finding[]` functions. Register in `ALL_RULES` (`src/rules/registry.ts`); use `kinds` to scope a rule to `skill|mcp|script|config`. Types in `src/rules/types.ts`.
 - Tests import source with `.js` specifiers (NodeNext); Vitest resolves them to `.ts` sources.
-- Every new rule ships: a malicious fixture in `test-skills/<intent>/` (endpoints use `attacker.example`) plus a `safe-*` fixture if FP-prone, a positive **and** negative unit test, the doc/rule-table update, and a `CHANGELOG.md` entry — then `npm run check && npm run selfscan` green. See `docs/rule-backlog.md` promotion checklist.
+- Every new rule ships: a malicious fixture in `test-skills/<intent>/` (endpoints use `attacker.example`) plus a `safe-*` fixture if FP-prone, a positive **and** negative unit test, the doc/rule-table update, and a `CHANGELOG.md` entry — then `npm run check && npm run selfscan` green. See the promotion checklist in `docs-internal/rule-backlog.md` (local, not published).
 - Findings carry stable `ruleId`, severity, confidence, message, remediation; snippets are secret-redacted and output strips ANSI/control chars.
 - `.scannerignore` (path prefixes) excludes `test-skills`; Biome also ignores `test-skills/` and `test/fixtures/`.
 
@@ -200,7 +200,7 @@ site/, action.yml, docs/
 
 **Accumulated corrections. This section is for the agent to maintain, not just the human.**
 
-- Public docs live in `docs/`: `usage.md`, `commands.md`, `ci.md`, `npm.md`, `mcp-server.md`, `test-skills.md`, `scanning-rules.md`, `rule-backlog.md`. Strategy, hosted/paid plans, progress ledgers, and the archived prior app live in the untracked `docs-internal/` folder — never publish it. If any build/test config trip over files, `docs-internal` is excluded via `.gitignore`, `.scannerignore`, and `biome.json`.
+- Public docs live in `docs/`: `usage.md`, `commands.md`, `ci.md`, `mcp-server.md`, `test-skills.md`, `scanning-rules.md`. Strategy, hosted/paid plans, progress ledgers, and the archived prior app live in the untracked `docs-internal/` folder — never publish it. If any build/test config trip over files, `docs-internal` is excluded via `.gitignore`, `.scannerignore`, and `biome.json`.
 - `npm run build` before any `node dist/bin.js ...` invocation; CI enforces `selfscan`, `npm run check` does not.
 - `src/version.ts` `TOOL_VERSION` must match `package.json` `version`.
 - The npm package is **`@gabriel.ronai/skillcanary`**, not `skillcanary`: npm rejects the unscoped name as too similar to the existing `skill-canary`. Publish with `npm publish --access=public --otp=<code>` (scoped packages default to restricted, and the account requires 2FA). The installed binary stays `skillcanary`; the package name is the only scoped part, so docs must use `npx @gabriel.ronai/skillcanary` and `npm i -g @gabriel.ronai/skillcanary`.

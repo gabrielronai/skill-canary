@@ -1,7 +1,6 @@
 # The ruleset: how rules are built and configured
 
-Reference for SkillCanary's detection rules. For the process of *adding* rules,
-see [`rule-backlog.md`](./rule-backlog.md).
+Reference for SkillCanary's detection rules.
 
 ## Rule model
 
@@ -161,7 +160,7 @@ config file** (the `scanner.config.json` in the original plan was never built).
 
 ## How a rule is added
 
-Per the [`rule-backlog.md`](./rule-backlog.md) promotion checklist:
+Each new rule follows this promotion checklist:
 
 1. A malicious fixture in `test-skills/<intent>/` using `attacker.example`
    (plus a `safe-*` fixture if the rule is FP-prone).

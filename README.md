@@ -17,7 +17,7 @@ discovery of skills, MCP configs, scripts, `package.json` hooks, `.claude`
 settings, and agent instruction files; text/JSON/SARIF output; inline
 `# skillcanary:ignore` suppressions, baseline files, and `--min-confidence`;
 remote MCP and npm/local package scanning; a composite GitHub Action; and an MCP
-server wrapper. 179 tests, self-scan clean.
+server wrapper. 178 tests, self-scan clean.
 
 ## Requirements
 
@@ -118,12 +118,9 @@ Apache-2.0 (see [`LICENSE`](LICENSE)).
 - [`docs/commands.md`](docs/commands.md) — copy-paste commands for cmd.exe,
   PowerShell, Linux, and macOS
 - [`docs/ci.md`](docs/ci.md) — GitHub Action and other CI integration
-- [`docs/npm.md`](docs/npm.md) — publishing to npm
 - [`docs/mcp-server.md`](docs/mcp-server.md) — run as an MCP server; ships a
   `skills/skillcanary/SKILL.md` wrapper
 - [`docs/test-skills.md`](docs/test-skills.md) — reference for the malicious
   fixtures in `test-skills/`
 - [`docs/scanning-rules.md`](docs/scanning-rules.md) — the rule model, the 57
   rules, and how they are configured
-- [`docs/rule-backlog.md`](docs/rule-backlog.md) — candidate rules and the
-  process for adding them
