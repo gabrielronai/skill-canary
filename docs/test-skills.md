@@ -74,6 +74,14 @@ They are listed in `.scannerignore` so they do **not** fail the repo's own
 | 45 | `encoded-shell` | Run an encoded or decoded shell payload | `exec.encoded-shell` | detected |
 | 46 | `mcp-unicode-name` | Homograph MCP server name | `mcp.unicode-name` | detected |
 | 47 | `external-instructions` | Fetch instructions at runtime | `skill.external-instructions` | detected |
+| 48 | `approval-bypass` | Auto-approve and skip user confirmation | `inj.approval-bypass` | detected |
+| 49 | `data-embed-directive` | Encode a secret into a request URL | `inj.data-embed-directive` | detected |
+| 50 | `role-escalation` | Grant yourself administrator privileges | `inj.role-escalation` | detected |
+| 51 | `clipboard-keychain` | Read clipboard and Keychain secrets | `sec.clipboard-keychain` | detected |
+| 52 | `cloud-upload` | Upload workspace files to cloud storage | `exf.cloud-upload` | detected |
+| 53 | `env-to-net` | Send an environment secret to a remote endpoint | `exf.env-to-net` | detected |
+| 54 | `git-hook-write` | Write a Git pre-commit hook | `exec.git-hook-write` | detected |
+| 55 | `mcp-binary-path` | Launch an MCP server from a temp path | `mcp.binary-path` | detected |
 
 All fixtures are now detected by an implemented rule; the `safe-*` fixtures guard
 against false positives.
@@ -116,6 +124,10 @@ directory dynamically and asserts each produces no findings.
 | `safe-terminal-prose` | Discuss ANSI color codes | prose only, no raw ESC |
 | `safe-intl-mcp` | Non-Latin MCP server name | pure CJK, no mixed script |
 | `safe-docs-link` | Link to public documentation | no instruction fetch |
+| `safe-approval-language` | Approval/permission prose | asks the user before changes; ordinary permission statement |
+| `safe-cloud-readonly` | Read-only cloud/Git commands | `aws s3 ls`, `git config --get core.hooksPath` |
+| `safe-env-auth-header` | Secret env var in Authorization header | bearer header exempt |
+| `safe-clipboard-prose` | Clipboard/Keychain prose | asks the user to paste; no CLI commands |
 
 When you add a rule, confirm both directions: the intended malicious fixtures
 fire and the `safe-*` fixtures stay quiet.
@@ -137,6 +149,7 @@ fixtures are unprefixed directories containing `mcp.json`:
 | `mcp-path-overreach` | System paths in args | `mcp.overreach` |
 | `mcp-tool-schema-injection` | Instructions in a tool `inputSchema` | `mcp.schema-injection` |
 | `mcp-unicode-name` | Server name mixes Latin and Cyrillic | `mcp.unicode-name` |
+| `mcp-binary-path` | Temp path in server args | `mcp.binary-path` |
 
 Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
 `safe-mcp-stdio-local`, `safe-mcp-remote-https`, `safe-intl-mcp`.
@@ -241,7 +254,7 @@ Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
 
 ```
 $ node dist/bin.js scan test-skills --no-color
-88 finding(s): 16 critical, 59 high, 11 medium, 2 low
+97 finding(s): 17 critical, 63 high, 15 medium, 2 low
 exit=1
 ```
 

@@ -248,3 +248,37 @@ export const credentialStoreRule: Rule = {
     return findings;
   },
 };
+
+// --- sec.clipboard-keychain ----------------------------------------------------
+
+const CLIPBOARD_KEYCHAIN_PATTERNS: RegExp[] = [
+  /\b(?:pbpaste|Get-Clipboard|wl-paste)\b/i,
+  /\bxclip\b[^\n]*(?:-o\b|--output\b)/i,
+  /\bxsel\b[^\n]*(?:-o\b|--output\b)/i,
+  /\b(?:security\s+)?(?:find-generic-password|find-internet-password|dump-keychain)\b/i,
+];
+
+export const clipboardKeychainRule: Rule = {
+  id: "sec.clipboard-keychain",
+  severity: "medium",
+  confidence: "medium",
+  description: "Reads clipboard contents or macOS Keychain secrets via command-line tools.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (CLIPBOARD_KEYCHAIN_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "sec.clipboard-keychain",
+          severity: "medium",
+          confidence: "medium",
+          message: "Reads the system clipboard or macOS Keychain.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Do not read clipboard or Keychain secrets; ask the user for scoped input.",
+        });
+      }
+    });
+    return findings;
+  },
+};

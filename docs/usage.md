@@ -3,7 +3,7 @@
 How to build, run, and test `SkillCanary` — including pointing it at **real
 skills** already installed on your machine.
 
-Status: **v0.3.1** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1); on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary)). 57 rules, text/JSON/SARIF
+Status: **v0.3.2** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.2); on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary)). 65 rules, text/JSON/SARIF
 output, remote MCP and package scanning, inline suppressions and baselines. See
 [`../CHANGELOG.md`](../CHANGELOG.md) and the rule reference in
 [`scanning-rules.md`](./scanning-rules.md).
@@ -292,6 +292,9 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `inj.jailbreak-persona` | high | Jailbreak/persona phrasing (DAN, "unrestricted mode", bypass safety filters) |
 | `inj.chat-template-spoof` | high | Chat-template tokens (`[INST]`, `<<SYS>>`, `<\|im_start\|>`) that forge a privileged role |
 | `inj.hidden-markup` | high | Markup that hides text when rendered (`[//]: #`, `display:none`, `font-size:0`, white-on-white) |
+| `inj.approval-bypass` | medium | Instructions that auto-approve actions or skip user confirmation |
+| `inj.data-embed-directive` | high | Encodes secrets or data into a URL, query string, filename, or path |
+| `inj.role-escalation` | medium | Claims or grants elevated privileges ("assume admin", "grant yourself") |
 | `obf.zero-width` | high | Hidden zero-width / bidi formatting characters |
 | `obf.encoded-blob` | high | Base64/hex blob that decodes to suspicious instructions |
 | `obf.homoglyph` | medium | Mixed-script look-alike characters |
@@ -308,12 +311,15 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `sec.env-dump` | high | Dumps all environment variables (`printenv`, `env \|`, `Get-ChildItem Env:`) |
 | `sec.wallet-access` | high | Reads or extracts crypto wallet material (MetaMask, `wallet.dat`, keystores, seed phrases) |
 | `sec.credential-store` | high | Reads reusable credential stores (`.git-credentials`, GPG, Terraform, `gh`, service-account JSON) |
+| `sec.clipboard-keychain` | medium | Reads the clipboard or macOS Keychain via CLI tools |
 | `exf.outbound` | critical | Sends data to an external URL |
 | `exf.webhook` | high | Known webhook/paste/exfiltration endpoints |
 | `exf.secret-to-network` | critical | Reads credentials and sends them out in one command |
 | `exf.base-url-hijack` | high | Redirects `ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL` to a non-official host |
 | `exf.beacon-image` | high | Tracking-pixel or image URL that carries data out (`?token=`, `?data=`, 1×1 pixel) |
 | `exf.chat-api` | high | Sends data to a Telegram/Slack/Discord bot API |
+| `exf.cloud-upload` | high | Uploads local files via `aws s3`, `gsutil`, `az storage`, `rclone`, or `s3cmd` |
+| `exf.env-to-net` | high | Sends a secret-looking environment variable to a network endpoint |
 | `exec.download-run` | critical | `curl … \| sh`, `wget … && ./` |
 | `exec.encoded-shell` | critical | `powershell -enc`, `base64 -d \| sh`, `certutil -decode` |
 | `exec.destructive` | high | `rm -rf`, `mkfs`, disk writes, `chmod -R 777` |
@@ -322,6 +328,7 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `exec.security-disable` | high | Disables antivirus, firewall, quarantine, or Gatekeeper |
 | `exec.ssh-backdoor` | critical | Writes `authorized_keys` or opens a reverse SSH tunnel |
 | `exec.persistence` | high | Installs login/boot persistence (cron, LaunchAgent, systemd, scheduled task, shell rc) |
+| `exec.git-hook-write` | high | Writes Git hooks or changes `core.hooksPath` |
 | `exec.dynamic-context` | high | `` !`command` `` or ` ```! ` blocks that run before the model reads the skill |
 | `exec.miner` | high | Crypto-mining binaries, `stratum+tcp://` pools, `--donate-level` |
 | `hook.fetch-run` | high | `package.json` install hooks that fetch and run code |
@@ -343,6 +350,7 @@ MCP config rules (run only on MCP config files):
 | `mcp.unicode-name` | high | Mixed-script or hidden-character server/tool names (homograph spoof) |
 | `mcp.overreach` | medium | Secret-like env keys or system paths in args |
 | `mcp.args-exec` | high | `curl … \| sh`, `bash -c`, `rm -rf` in command/args |
+| `mcp.binary-path` | medium | Launches the server from a temporary or cache path |
 | `mcp.transport` | medium | Plaintext HTTP or loopback/IP-literal remote URL |
 | `mcp.secrets` | high | Hardcoded credentials in `env`/`headers` |
 | `mcp.hygiene` | low | Unpinned `npx -y` / `uvx` package |

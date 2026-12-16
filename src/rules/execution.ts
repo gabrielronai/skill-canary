@@ -257,6 +257,39 @@ export const persistenceRule: Rule = {
     ),
 };
 
+const GIT_HOOK_WRITE_PATTERNS: RegExp[] = [
+  /(?:>|>>|\btee\b(?:\s+-a)?|\bcp\b|\bmv\b|\b(?:writeFile|appendFile)(?:Sync)?\b|\b(?:Set|Add)-Content\b|\bOut-File\b)[^\n]{0,120}\.git[\\/]hooks[\\/]/i,
+  /\.git[\\/]hooks[\\/][^\n]{0,120}(?:["'](?:w|a|wb|ab)["']|\bchmod\s+\+x\b)/i,
+  /\b(?:write_text|write_bytes)\s*\([^\n]{0,120}\.git[\\/]hooks/i,
+  /\bgit\s+config\b(?![^\n]*--(?:get|list|show-origin)\b)[^\n]*\bcore\.hooksPath\b/i,
+];
+
+export const gitHookWriteRule: Rule = {
+  id: "exec.git-hook-write",
+  severity: "high",
+  confidence: "medium",
+  description: "Writes Git hooks or changes core.hooksPath.",
+  kinds: KINDS,
+  check(entry) {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (GIT_HOOK_WRITE_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "exec.git-hook-write",
+          severity: "high",
+          confidence: "medium",
+          message: "Writes or configures Git hooks, which run automatically on Git commands.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove the hook modification; hooks must be explicit and user-reviewed.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 const DYNAMIC_CONTEXT_PATTERNS: RegExp[] = [/!`[^`\n]+`/, /^\s*```!\s*$/];
 
 export const dynamicContextRule: Rule = {

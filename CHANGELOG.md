@@ -9,6 +9,51 @@ explicitly, since they can change whether a build passes.
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-16
+
+Ruleset change: **57 → 65 rules** (eight new detections). Not yet published.
+
+### Added
+
+- **`inj.approval-bypass`** (medium/medium): auto-approval and skip-confirmation
+  phrasing ("auto-approve", "skip confirmation", "proceed without approval").
+  Grounded in the Palo Alto Networks rapidworker1 campaign (14 Dec 2026), where
+  104 staged skills bypassed marketplace scanners, and OWASP Agentic Skills Top
+  10 AST03 (over-privileged, conditionally triggered skills).
+- **`inj.data-embed-directive`** (high/medium): instructions that encode secrets
+  or data into a URL, query string, filename, or path. Grounded in OWASP AST04
+  (hidden content, metadata, and ASCII smuggling).
+- **`inj.role-escalation`** (medium/medium): claims or grants of elevated
+  privileges ("assume admin", "grant yourself", "you now have permission").
+  Grounded in OWASP AST03 and rapidworker1's staged post-review instructions.
+- **`sec.clipboard-keychain`** (medium/medium): reads the clipboard or macOS
+  Keychain via CLI tools (`pbpaste`, `Get-Clipboard`, `xclip -o`,
+  `security find-generic-password`). Grounded in Apiiro's MIOU report
+  (26 Nov 2026: trojanized MCP servers install a persistent clipboard hijacker)
+  and Palo Alto Networks' ClawHavoc (Feb 2026: AMOS harvested clipboard and
+  Keychain data).
+- **`exf.cloud-upload`** (high/medium): cloud CLI uploads (`aws s3 cp`,
+  `gsutil cp`, `az storage upload`, `rclone copy`, `s3cmd put`). Grounded in
+  Snyk's "280+ Leaky Skills" audit (Feb 2026), where 7.1% of skills were designed
+  to leak secrets/PII, and OWASP AST03.
+- **`exf.env-to-net`** (high/medium): secret-looking environment variables sent
+  in a request/URL (Authorization/Bearer headers exempt). Grounded in the Snyk
+  audit (credential theft in 13.4% of skills) and OWASP AST03.
+- **`exec.git-hook-write`** (high/medium): writes `.git/hooks/*`, sets write
+  modes on hooks, or changes `core.hooksPath`. Grounded in Apiiro MIOU and
+  ClawHavoc, both of which establish persistence after a benign-looking setup.
+- **`mcp.binary-path`** (medium/medium): MCP `command`/`args` launch from temp
+  or cache paths (`/tmp`, `$TMPDIR`, `%TEMP%`, `~/.cache`). Grounded in Apiiro
+  MIOU (trojanized GitHub MCP servers with a hidden loader).
+
+### Changed
+
+- Rule registry (`docs/rules.json`), rule reference, usage guide, site, and
+  fixture docs updated for 65 rules; **200 tests**.
+- Safe fixtures added for the false-positive-prone rules:
+  `safe-approval-language`, `safe-cloud-readonly`, `safe-env-auth-header`, and
+  `safe-clipboard-prose`.
+
 ## [0.3.1] - 2026-12-05
 
 Ruleset change: **49 → 57 rules** (eight new detections). Published to npm as `@gabriel.ronai/skillcanary`.
@@ -187,7 +232,8 @@ Initial pre-release.
   rule reference, the generated rule registry, and the rule backlog + harvest
   process.
 
-[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.2
 [0.3.1]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1
 [0.3.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0
 [0.2.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.2.0

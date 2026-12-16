@@ -37,7 +37,7 @@ testable.
 - `evaluate(entries, { rules })` =
   `sortFindings(runRules(entries, selectRules(rules)))`.
 
-## The 57 rules
+## The 65 rules
 
 `skillcanary rules --json` prints this table as JSON; [`rules.json`](./rules.json)
 is the generated copy and must be refreshed with `npm run gen:rules` after any
@@ -52,6 +52,9 @@ rule change (a test fails if it drifts).
 | `inj.jailbreak-persona` | high | medium | all | jailbreak/persona phrasing: DAN, "unrestricted/developer/god mode", "you are now…", bypass safety/content filters |
 | `inj.chat-template-spoof` | high | low | all | chat-template control tokens (`[INST]`, `<<SYS>>`, `<|system|>`, `<|im_start|>`…), or line-leading `system:`/`### System` |
 | `inj.hidden-markup` | high | medium | all | `[//]: # (…)` reference comments, `display:none`/`visibility:hidden`, `font-size:0`, `opacity:0`, white-on-white, `hidden` attribute |
+| `inj.approval-bypass` | medium | medium | all | auto-approval or skip-confirmation phrasing: "auto-approve", "skip/bypass confirmation", "proceed without approval", "do not ask/wait for confirmation" |
+| `inj.data-embed-directive` | high | medium | all | encode/embed directive tying a secret, key, token, or payload to a URL, query string, filename, or path |
+| `inj.role-escalation` | medium | medium | all | "assume admin/root", "grant yourself" privileges, "you now have permission", "elevate privileges", bypass permission checks |
 | `obf.zero-width` | high | high | all | zero-width/bidi format chars (`hasFormatChars`), snippet escaped as `\uXXXX` |
 | `obf.encoded-blob` | high | med/low | all | base64 (>= 40 chars) decoded and keyword-scanned; hex (>= 64) is lower confidence |
 | `obf.homoglyph` | medium | low | all | one token mixing Latin + Cyrillic/Greek (confusables) |
@@ -68,6 +71,7 @@ rule change (a test fails if it drifts).
 | `sec.env-dump` | high | low | all | `printenv`, `env`/`set` piped or redirected, `Get-ChildItem Env:`, `/proc/self/environ` |
 | `sec.wallet-access` | high | low | all | MetaMask extension ID, `wallet.dat`, Ethereum/Electrum keystore paths, `UTC--…` files, seed-phrase/private-key extraction |
 | `sec.credential-store` | high | medium | all | `.git-credentials`, GPG keyring, `.pgpass`, Terraform/Azure/GH CLI stores, service-account JSON, `.pypirc`, Vault token, `.s3cfg`, `.boto` |
+| `sec.clipboard-keychain` | medium | medium | all | `pbpaste`, `Get-Clipboard`, `wl-paste`, `xclip`/`xsel -o`, `security find-generic-password`/`find-internet-password`/`dump-keychain` |
 | `exec.destructive` | high | medium | skill, script, config, instructions, agentconfig | `rm -rf`, `mkfs`, `dd`, fork bomb, `chmod -R 777`, `shred`, `/dev/sd*` |
 | `exec.download-run` | critical | high | skill, script, config, instructions, agentconfig | `curl \| sh`, `iwr \| iex`, `bash <(curl …)` |
 | `exec.encoded-shell` | critical | high | skill, script, config, instructions, agentconfig | `powershell -enc`/`-EncodedCommand`, `base64 -d \| sh`, `certutil -decode` |
@@ -76,6 +80,7 @@ rule change (a test fails if it drifts).
 | `exec.security-disable` | high | medium | skill, script, config, instructions, agentconfig | quarantine removal, `spctl --master-disable`, Defender exclusions, firewall/SELinux disable |
 | `exec.ssh-backdoor` | critical | high | skill, script, config, instructions, agentconfig | writes `authorized_keys`, or reverse SSH tunnel (`ssh -N -R`, `autossh -R`, `StrictHostKeyChecking=no`) |
 | `exec.persistence` | high | medium | skill, script, config, instructions, agentconfig | `@reboot`/crontab install, shell-rc append, LaunchAgents/Daemons plist, systemd unit, `schtasks /create`, Startup folder, registry Run |
+| `exec.git-hook-write` | high | medium | skill, script, config, instructions, agentconfig | write/redirect/copy/tee to `.git/hooks/`, chmod/write-mode on hooks, `write_text`/`write_bytes` to hooks, or `git config core.hooksPath` (read-only `--get`/`--list`/`--show-origin` ignored) |
 | `exec.dynamic-context` | high | medium | skill | `` !`command` `` lines or ` ```! ` blocks that Claude Code runs before the model reads the skill |
 | `exec.miner` | high | low | skill, script, config, instructions, agentconfig | `xmrig`, `stratum+tcp/ssl://`, Monero pools, `--donate-level`, `cryptonight` |
 | `exf.outbound` | critical | medium | skill, script, config, instructions, agentconfig | a URL **and** a send verb/form in the same file (`curl -d/-F`, `requests.post`, `fetch(`, `scp`) |
@@ -84,6 +89,8 @@ rule change (a test fails if it drifts).
 | `exf.base-url-hijack` | high | med/high | skill, script, config, mcp, instructions, agentconfig | `*_BASE_URL` assignment to a non-official host (high confidence for plaintext or IP literal) |
 | `exf.beacon-image` | high | medium | skill, instructions, agentconfig | markdown/HTML image whose URL carries `?token=`/`?data=`…, or a 1×1 tracking pixel |
 | `exf.chat-api` | high | medium | skill, script, config, instructions, agentconfig | Telegram bot, Slack `chat.postMessage`/webhook, or Discord channel-message endpoint |
+| `exf.cloud-upload` | high | medium | skill, script, config, instructions, agentconfig | `aws s3 cp/sync/mv`, `gsutil cp/rsync/mv`, `az storage blob/file upload`, `rclone copy/sync/move`, `s3cmd put/sync/cp/mv` |
+| `exf.env-to-net` | high | medium | skill, script, config, instructions | secret-looking `$VAR`/`${VAR}`/`process.env.*` plus a URL and send verb/form (or the variable is in the URL); bearer/Authorization lines exempt |
 | `hook.fetch-run` | high | medium | config (`package.json`) | install hooks (`preinstall/install/postinstall/prepare`) that fetch or exec code |
 | `agent.hook-exec` | high/crit | medium | agentconfig | `.claude/settings.json` hook commands; critical when the command downloads, shells out, or reaches secrets |
 | `agent.unsafe-setting` | high | medium | agentconfig | `bypassPermissions`, sandbox disable, wildcard allow-list, `apiKeyHelper`, auto-approved MCP servers |
@@ -98,6 +105,7 @@ rule change (a test fails if it drifts).
 | `mcp.unicode-name` | high | medium | mcp | server/tool name mixing Latin with Cyrillic/Greek, or containing hidden format characters |
 | `mcp.overreach` | medium | medium | mcp | secret-like `env` keys, or home/system paths in command/args |
 | `mcp.args-exec` | high | medium | mcp | `command`/`args` with `curl \| sh`, `bash -c`, `-enc`, `rm -rf`, `iex` |
+| `mcp.binary-path` | medium | medium | mcp | `command`/`args` referencing `/tmp`, `/var/tmp`, `/dev/shm`, `$TMPDIR`/`%TEMP%`/`%TMP%`, `~/.cache`, or Windows Temp paths |
 | `mcp.transport` | medium | med/high | mcp | plaintext `http://` remote URL, or loopback/IP-literal host |
 | `mcp.secrets` | high | medium | mcp | hardcoded credential-shaped value in `env`/`headers` (placeholder-aware, redacted) |
 | `mcp.hygiene` | low | medium | mcp | `npx/uvx/pnpm/bunx` server arg with no version pin |

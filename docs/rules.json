@@ -65,6 +65,33 @@
       ]
     },
     {
+      "id": "inj.approval-bypass",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Instructions that bypass user approval or confirmation.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "inj.data-embed-directive",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Instructions to encode secrets or data into a URL, filename, or query string.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
+      "id": "inj.role-escalation",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Instructions that claim or grant elevated privileges.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "obf.zero-width",
       "severity": "high",
       "confidence": "high",
@@ -213,6 +240,15 @@
       ]
     },
     {
+      "id": "sec.clipboard-keychain",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Reads clipboard contents or macOS Keychain secrets via command-line tools.",
+      "kinds": [
+        "all"
+      ]
+    },
+    {
       "id": "exec.destructive",
       "severity": "high",
       "confidence": "medium",
@@ -317,6 +353,19 @@
       ]
     },
     {
+      "id": "exec.git-hook-write",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Writes Git hooks or changes core.hooksPath.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
       "id": "exec.dynamic-context",
       "severity": "high",
       "confidence": "medium",
@@ -411,6 +460,31 @@
         "script",
         "config",
         "agentconfig",
+        "instructions"
+      ]
+    },
+    {
+      "id": "exf.cloud-upload",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Uploads local files to cloud storage via a CLI.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
+      "id": "exf.env-to-net",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Sends a secret-looking environment variable to a network endpoint.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
         "instructions"
       ]
     },
@@ -539,6 +613,15 @@
       "severity": "high",
       "confidence": "medium",
       "description": "Server command/args download or execute code.",
+      "kinds": [
+        "mcp"
+      ]
+    },
+    {
+      "id": "mcp.binary-path",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Server command or args launch from a temporary or cache path.",
       "kinds": [
         "mcp"
       ]

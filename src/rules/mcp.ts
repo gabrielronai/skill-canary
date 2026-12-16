@@ -525,6 +525,41 @@ const hygieneRule: Rule = {
   },
 };
 
+// --- mcp.binary-path -----------------------------------------------------------
+
+const TEMP_PATH_RE =
+  /(^|[\s"'=])(?:\/tmp\/|\/var\/tmp\/|\/dev\/shm\/|(?:\$TMPDIR|\$\{TMPDIR\}|%TEMP%|%TMP%)(?![A-Za-z0-9_])|~\/\.cache\/|[A-Za-z]:\\[^\s"']*\\(?:Temp|tmp)\\)/i;
+
+export const binaryPathRule: Rule = {
+  id: "mcp.binary-path",
+  severity: "medium",
+  confidence: "medium",
+  description: "Server command or args launch from a temporary or cache path.",
+  kinds: [...MCP],
+  check(entry): Finding[] {
+    const findings: Finding[] = [];
+    for (const server of servers(entry)) {
+      const text = [server.command ?? "", ...server.args].join(" ");
+      if (TEMP_PATH_RE.test(text)) {
+        findings.push(
+          finding({
+            ruleId: "mcp.binary-path",
+            severity: "medium",
+            confidence: "medium",
+            message: `Server "${server.name}" launches from a temporary or cache path.`,
+            file: entry.path,
+            line: server.line,
+            snippet: toSafeSnippet(redactSecrets(text)),
+            remediation:
+              "Install the server from a pinned package; do not run it from temp or cache paths.",
+          }),
+        );
+      }
+    }
+    return findings;
+  },
+};
+
 const MANY_TOOLS_THRESHOLD = 50;
 
 export const manyToolsRule: Rule = {
@@ -562,6 +597,7 @@ export const mcpRules: Rule[] = [
   unicodeNameRule,
   overreachRule,
   argsExecRule,
+  binaryPathRule,
   transportRule,
   secretsRule,
   hygieneRule,

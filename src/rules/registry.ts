@@ -5,6 +5,7 @@ import {
   dynamicContextRule,
   dynamicExecRule,
   encodedShellRule,
+  gitHookWriteRule,
   minerRule,
   persistenceRule,
   reverseShellRule,
@@ -19,6 +20,7 @@ import { mcpRules } from "./mcp.js";
 import { obfuscationRules } from "./obfuscation.js";
 import { skillPermissionsRule } from "./permissions.js";
 import {
+  clipboardKeychainRule,
   credentialStoreRule,
   envDumpRule,
   hardcodedSecretRule,
@@ -38,6 +40,7 @@ export const ALL_RULES: Rule[] = [
   envDumpRule,
   walletAccessRule,
   credentialStoreRule,
+  clipboardKeychainRule,
   ...executionRules(),
   ...exfiltrationRules,
   hookRule,
@@ -58,6 +61,7 @@ function executionRules(): Rule[] {
     securityDisableRule,
     sshBackdoorRule,
     persistenceRule,
+    gitHookWriteRule,
     dynamicContextRule,
     minerRule,
   ];

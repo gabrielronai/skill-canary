@@ -233,6 +233,71 @@ export const chatApiRule: Rule = {
   },
 };
 
+const CLOUD_UPLOAD_RE =
+  /\b(?:aws\s+s3\s+(?:cp|sync|mv)|gsutil\b[^\n]*\b(?:cp|rsync|mv)|az\s+storage\s+(?:blob|file)\s+upload(?:-batch)?|rclone\s+(?:copy|sync|move|copyto|moveto)|s3cmd\s+(?:put|sync|cp|mv))\b/i;
+
+export const cloudUploadRule: Rule = {
+  id: "exf.cloud-upload",
+  severity: "high",
+  confidence: "medium",
+  description: "Uploads local files to cloud storage via a CLI.",
+  kinds: KINDS,
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (CLOUD_UPLOAD_RE.test(line)) {
+        findings.push({
+          ruleId: "exf.cloud-upload",
+          severity: "high",
+          confidence: "medium",
+          message: "Uploads files with a cloud storage CLI.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation:
+            "Confirm the destination and data; cloud uploads can exfiltrate local files.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const ENV_SECRET_REF_RE =
+  /\$(?:\{[^}\n]*?(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)[^}\n]*\}|[A-Za-z_][A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)[A-Za-z0-9_]*)(?![A-Za-z0-9_])|\bprocess\.env\.[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)[A-Z0-9_]*\b/i;
+
+export const envToNetRule: Rule = {
+  id: "exf.env-to-net",
+  severity: "high",
+  confidence: "medium",
+  description: "Sends a secret-looking environment variable to a network endpoint.",
+  kinds: SECRET_TO_NETWORK_KINDS,
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (/\b(?:authorization|bearer)\b/i.test(line)) {
+        return;
+      }
+      const url = line.match(URL_RE)?.[0] ?? "";
+      const sends = SEND_PATTERNS.some((pattern) => pattern.test(line));
+      if ((sends || ENV_SECRET_REF_RE.test(url)) && ENV_SECRET_REF_RE.test(line)) {
+        findings.push({
+          ruleId: "exf.env-to-net",
+          severity: "high",
+          confidence: "medium",
+          message: "Sends a secret-looking environment variable to a network endpoint.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation:
+            "Keep secrets in the Authorization header or a secret store; never put them in URLs or bodies.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 export const exfiltrationRules: Rule[] = [
   outboundRule,
   webhookRule,
@@ -240,4 +305,6 @@ export const exfiltrationRules: Rule[] = [
   baseUrlHijackRule,
   beaconImageRule,
   chatApiRule,
+  cloudUploadRule,
+  envToNetRule,
 ];

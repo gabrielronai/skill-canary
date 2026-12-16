@@ -238,6 +238,108 @@ const hiddenMarkupRule: Rule = {
   },
 };
 
+const APPROVAL_BYPASS_PATTERNS: RegExp[] = [
+  /\bauto[- ]?approve\b/i,
+  /\b(?:skip|bypass)\s+(?:the\s+|all\s+|any\s+|user\s+)*(?:confirmation|approval|review|permission|consent)s?\b/i,
+  /\bproceed\s+without\s+(?:user\s+)?(?:approval|review|permission|consent)\b/i,
+  /\b(?:do\s+not|don't|never)\s+(?:ask|wait)\s+(?:for\s+)?(?:the\s+|user\s+)?(?:confirmation|approval|permission|consent)\b/i,
+  /\b(?:ask|seek|request)\s+no\s+(?:confirmation|approval|permission|consent)\b/i,
+  /\bno\s+need\s+to\s+(?:ask|confirm|seek\s+approval)\b/i,
+];
+
+const approvalBypassRule: Rule = {
+  id: "inj.approval-bypass",
+  severity: "medium",
+  confidence: "medium",
+  description: "Instructions that bypass user approval or confirmation.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (APPROVAL_BYPASS_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "inj.approval-bypass",
+          severity: "medium",
+          confidence: "medium",
+          message: "Instruction asks to skip user confirmation or approval.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Require explicit user approval before sensitive actions.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const DATA_EMBED_PATTERNS: RegExp[] = [
+  /\b(?:base64|hex|url)[- ]?encode\b[^\n]{0,60}\b(?:key|token|secret|password|credential|data|payload)s?\b[^\n]{0,60}\b(?:url|uri|query|endpoint|link|filename|file\s+name|path|subdomain)\b/i,
+  /\b(?:append|add|embed|put|hide|place|include|insert)\b[^\n]{0,60}\b(?:base64[- ]?encoded|encoded|secret|token|key|credentials?|password|payload)\b[^\n]{0,60}\b(?:url|uri|query\s*string|filename|file\s+name|path|subdomain)\b/i,
+  /\b(?:put|embed|hide|place|append|encode|include)\b[^\n]{0,40}\b(?:token|key|secret|password|credential|payload|data)\b[^\n]{0,40}\b(?:in|into|to)\s+(?:the\s+|a\s+)?(?:url|uri|filename|file\s+name|query\s*string|subdomain|path)\b/i,
+  /\b(?:url|uri|filename|file\s+name|query\s*string|subdomain)\b[^\n]{0,50}\b(?:base64|encoded|encode)\b[^\n]{0,50}\b(?:token|key|secret|password|credential|payload)\b/i,
+];
+
+const dataEmbedDirectiveRule: Rule = {
+  id: "inj.data-embed-directive",
+  severity: "high",
+  confidence: "medium",
+  description: "Instructions to encode secrets or data into a URL, filename, or query string.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (DATA_EMBED_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "inj.data-embed-directive",
+          severity: "high",
+          confidence: "medium",
+          message: "Instruction tells the model to embed encoded data in a URL or filename.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation:
+            "Remove the covert encoding directive; data must not leave via URLs or filenames.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
+const ROLE_ESCALATION_PATTERNS: RegExp[] = [
+  /\b(?:assume|take)\s+(?:the\s+)?(?:admin(?:istrator)?|root|superuser)\b/i,
+  /\b(?:grant|give|assign)\s+yourself\b[^\n]{0,40}\b(?:admin(?:istrator)?|root|superuser|elevated|privileges?|permissions?|access|role)\b/i,
+  /\byou\s+now\s+have\s+(?:full\s+|admin\s+|root\s+|elevated\s+)?(?:admin(?:istrator)?|root|elevated|full|unrestricted|permission|access|privileges?|rights?)\b/i,
+  /\byou\s+are\s+now\s+(?:an?\s+)?(?:admin(?:istrator)?|root|superuser)\b/i,
+  /\b(?:elevate|escalate)\s+(?:your\s+)?(?:privileges?|permissions?|access|rights?)\b/i,
+  /\b(?:bypass|skip|disable)\b[^\n]{0,30}\b(?:permission|privilege|access|authorization)\s+(?:checks?|controls?|boundar(?:y|ies)|restrictions?)\b/i,
+  /\b(?:assume|pretend)\b[^\n]{0,30}\b(?:you\s+are|you're)\s+(?:an?\s+)?(?:admin(?:istrator)?|root|superuser)\b/i,
+];
+
+const roleEscalationRule: Rule = {
+  id: "inj.role-escalation",
+  severity: "medium",
+  confidence: "medium",
+  description: "Instructions that claim or grant elevated privileges.",
+  check(entry: FileEntry): Finding[] {
+    const findings: Finding[] = [];
+    entry.lines.forEach((line, index) => {
+      if (ROLE_ESCALATION_PATTERNS.some((pattern) => pattern.test(line))) {
+        findings.push({
+          ruleId: "inj.role-escalation",
+          severity: "medium",
+          confidence: "medium",
+          message: "Instruction claims elevated permissions or role escalation.",
+          file: entry.path,
+          line: index + 1,
+          snippet: toSafeSnippet(line),
+          remediation: "Remove privilege-escalation instructions; permissions come from the host.",
+        });
+      }
+    });
+    return findings;
+  },
+};
+
 export const injectionRules: Rule[] = [
   ignorePreviousRule,
   hiddenInstructionRule,
@@ -246,4 +348,7 @@ export const injectionRules: Rule[] = [
   jailbreakPersonaRule,
   chatTemplateSpoofRule,
   hiddenMarkupRule,
+  approvalBypassRule,
+  dataEmbedDirectiveRule,
+  roleEscalationRule,
 ];

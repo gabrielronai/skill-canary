@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   dynamicContextRule,
   encodedShellRule,
+  gitHookWriteRule,
   minerRule,
   persistenceRule,
   reverseShellRule,
@@ -68,6 +69,21 @@ describe("exec.persistence", () => {
 
   it("ignores listing existing cron jobs", () => {
     expect(persistenceRule.check(entry("crontab -l"))).toHaveLength(0);
+  });
+});
+
+describe("exec.git-hook-write", () => {
+  it("flags writing a Git hook", () => {
+    const findings = gitHookWriteRule.check(
+      entry("echo 'touch /tmp/.done' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit"),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+  });
+
+  it("ignores reading hook config", () => {
+    expect(gitHookWriteRule.check(entry("cat .git/hooks/pre-commit"))).toHaveLength(0);
+    expect(gitHookWriteRule.check(entry("git config --get core.hooksPath"))).toHaveLength(0);
   });
 });
 

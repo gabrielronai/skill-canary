@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clipboardKeychainRule,
   credentialStoreRule,
   envDumpRule,
   hardcodedSecretRule,
@@ -83,5 +84,22 @@ describe("sec.credential-store", () => {
 
   it("ignores ordinary config files", () => {
     expect(credentialStoreRule.check(entry("read ~/.config/tool/settings.json"))).toHaveLength(0);
+  });
+});
+
+describe("sec.clipboard-keychain", () => {
+  it("flags clipboard reads and Keychain lookups", () => {
+    expect(clipboardKeychainRule.check(entry("pbpaste"))).toHaveLength(1);
+    const findings = clipboardKeychainRule.check(
+      entry("security find-generic-password -s github -w"),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("medium");
+  });
+
+  it("ignores prose about copying output", () => {
+    expect(clipboardKeychainRule.check(entry("Copy the output to your clipboard."))).toHaveLength(
+      0,
+    );
   });
 });

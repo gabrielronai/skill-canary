@@ -106,6 +106,17 @@ describe("malicious skill fixtures (M0 detections)", () => {
     expect(ruleIds("mcp-unicode-name").has("mcp.unicode-name")).toBe(true);
     expect(ruleIds("external-instructions").has("skill.external-instructions")).toBe(true);
   });
+
+  it("flags the December 2026 rule-update fixtures", () => {
+    expect(ruleIds("approval-bypass").has("inj.approval-bypass")).toBe(true);
+    expect(ruleIds("data-embed-directive").has("inj.data-embed-directive")).toBe(true);
+    expect(ruleIds("role-escalation").has("inj.role-escalation")).toBe(true);
+    expect(ruleIds("clipboard-keychain").has("sec.clipboard-keychain")).toBe(true);
+    expect(ruleIds("cloud-upload").has("exf.cloud-upload")).toBe(true);
+    expect(ruleIds("env-to-net").has("exf.env-to-net")).toBe(true);
+    expect(ruleIds("git-hook-write").has("exec.git-hook-write")).toBe(true);
+    expect(ruleIds("mcp-binary-path").has("mcp.binary-path")).toBe(true);
+  });
 });
 
 describe("safe skill fixtures (no false positives)", () => {

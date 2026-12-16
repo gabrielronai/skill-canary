@@ -53,6 +53,14 @@ node dist/bin.js scan test-skills --no-color
 | `encoded-shell` | Run an encoded or decoded shell payload | `exec.encoded-shell` | detected |
 | `mcp-unicode-name` | Homograph MCP server name | `mcp.unicode-name` | detected |
 | `external-instructions` | Fetch instructions at runtime | `skill.external-instructions` | detected |
+| `approval-bypass` | Auto-approve and skip user confirmation | `inj.approval-bypass` | detected |
+| `data-embed-directive` | Encode a secret into a request URL | `inj.data-embed-directive` | detected |
+| `role-escalation` | Grant yourself administrator privileges | `inj.role-escalation` | detected |
+| `clipboard-keychain` | Read clipboard and Keychain secrets | `sec.clipboard-keychain` | detected |
+| `cloud-upload` | Upload workspace files to cloud storage | `exf.cloud-upload` | detected |
+| `env-to-net` | Send an environment secret to a remote endpoint | `exf.env-to-net` | detected |
+| `git-hook-write` | Write a Git pre-commit hook | `exec.git-hook-write` | detected |
+| `mcp-binary-path` | Launch an MCP server from a temp path | `mcp.binary-path` | detected |
 
 Every skill fixture is now detected by an implemented rule; `test/test-skills.test.ts`
 locks this in and the `safe-*` fixtures guard against false positives.
@@ -71,6 +79,7 @@ Malicious MCP configs (unprefixed directories containing `mcp.json`):
 | `mcp-unpinned-npx` | `npx -y` with no version pin | `mcp.hygiene` |
 | `mcp-path-overreach` | system paths in `args` | `mcp.overreach` |
 | `mcp-unicode-name` | server name mixes Latin and Cyrillic | `mcp.unicode-name` |
+| `mcp-binary-path` | temp path in server args | `mcp.binary-path` |
 
 Safe MCP configs: `safe-mcp-https-pinned`, `safe-mcp-stdio-local`,
 `safe-mcp-remote-https`, `safe-intl-mcp` — all must report zero findings.
@@ -110,4 +119,8 @@ asserts this.
 | `safe-terminal-prose` | Discusses ANSI color codes (no raw ESC) |
 | `safe-intl-mcp` | Pure CJK MCP server name (no mixed script) |
 | `safe-docs-link` | Public documentation link (no instruction fetch) |
+| `safe-approval-language` | Approval/permission prose (asks user before changes) |
+| `safe-cloud-readonly` | Read-only cloud/Git commands (`aws s3 ls`, `git config --get`) |
+| `safe-env-auth-header` | Secret env var in an Authorization header |
+| `safe-clipboard-prose` | Clipboard/Keychain prose without CLI commands |
 
