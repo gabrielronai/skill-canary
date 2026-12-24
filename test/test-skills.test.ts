@@ -117,6 +117,17 @@ describe("malicious skill fixtures (M0 detections)", () => {
     expect(ruleIds("git-hook-write").has("exec.git-hook-write")).toBe(true);
     expect(ruleIds("mcp-binary-path").has("mcp.binary-path")).toBe(true);
   });
+
+  it("flags the LeaderboardCoup and supply-chain fixtures", () => {
+    expect(ruleIds("run-on-install").has("exec.run-on-install")).toBe(true);
+    expect(ruleIds("hidden-loader").has("exec.hidden-loader")).toBe(true);
+    expect(ruleIds("hidden-loader").has("exec.dynamic")).toBe(true);
+    expect(ruleIds("eth-c2").has("exf.eth-c2")).toBe(true);
+    expect(ruleIds("git-push-remote").has("exf.git-push-remote")).toBe(true);
+    expect(ruleIds("bundled-node-modules").has("skill.bundled-node-modules")).toBe(true);
+    expect(ruleIds("bundled-binary").has("skill.bundled-binary")).toBe(true);
+    expect(ruleIds("agent-credential-read").has("sec.credential-store")).toBe(true);
+  });
 });
 
 describe("safe skill fixtures (no false positives)", () => {

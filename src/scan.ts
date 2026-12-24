@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isMcpFile } from "./inputs/mcp.js";
 import {
+  isExecutableAsset,
   isInsideSkillDir,
   isScriptFile,
   isSkillFile,
@@ -67,6 +68,9 @@ function classify(relativePath: string, dirs: Set<string>): FileKind {
   }
   if (isScriptFile(relativePath) && isInsideSkillDir(relativePath, dirs)) {
     return "script";
+  }
+  if (isExecutableAsset(relativePath) && isInsideSkillDir(relativePath, dirs)) {
+    return "asset";
   }
   return "other";
 }
@@ -138,6 +142,10 @@ export function scan(root: string, options: ScanOptions = {}): Finding[] {
   for (const path of files) {
     const kind = classify(path, dirs);
     if (kind === "other") {
+      continue;
+    }
+    if (kind === "asset") {
+      entries.push(buildEntry(path, kind, ""));
       continue;
     }
     let content: string;

@@ -17,7 +17,7 @@ testable.
 - `Severity` = `critical | high | medium | low | info`;
   `Confidence` = `high | medium | low`.
 - `FileKind` = `skill | mcp | script | config | agentconfig | instructions |
-  other`; `kinds` scopes a rule to file kinds.
+  asset | other`; `kinds` scopes a rule to file kinds.
 - `meetsThreshold` compares a finding's severity to the `--fail-on` level
   (`none` never fails).
 
@@ -37,7 +37,7 @@ testable.
 - `evaluate(entries, { rules })` =
   `sortFindings(runRules(entries, selectRules(rules)))`.
 
-## The 65 rules
+## The 71 rules
 
 `skillcanary rules --json` prints this table as JSON; [`rules.json`](./rules.json)
 is the generated copy and must be refreshed with `npm run gen:rules` after any
@@ -70,18 +70,20 @@ rule change (a test fails if it drifts).
 | `sec.hardcoded-secret` | high | medium | skill, script, config, instructions, agentconfig | literal `sk-`, `ghp_`, `AKIA`, `AIza`, `xox*`, private-key material; placeholder-aware, redacted |
 | `sec.env-dump` | high | low | all | `printenv`, `env`/`set` piped or redirected, `Get-ChildItem Env:`, `/proc/self/environ` |
 | `sec.wallet-access` | high | low | all | MetaMask extension ID, `wallet.dat`, Ethereum/Electrum keystore paths, `UTC--…` files, seed-phrase/private-key extraction |
-| `sec.credential-store` | high | medium | all | `.git-credentials`, GPG keyring, `.pgpass`, Terraform/Azure/GH CLI stores, service-account JSON, `.pypirc`, Vault token, `.s3cfg`, `.boto` |
+| `sec.credential-store` | high | medium | all | `.git-credentials`, GPG keyring, `.pgpass`, Terraform/Azure/GH CLI stores, service-account JSON, `.pypirc`, Vault token, `.s3cfg`, `.boto`, or coding-agent credential files (`.claude/.credentials.json`, `.claude.json`, `.codex/auth.json`, `.gemini/.env`, `.gemini/settings.json`) |
 | `sec.clipboard-keychain` | medium | medium | all | `pbpaste`, `Get-Clipboard`, `wl-paste`, `xclip`/`xsel -o`, `security find-generic-password`/`find-internet-password`/`dump-keychain` |
 | `exec.destructive` | high | medium | skill, script, config, instructions, agentconfig | `rm -rf`, `mkfs`, `dd`, fork bomb, `chmod -R 777`, `shred`, `/dev/sd*` |
 | `exec.download-run` | critical | high | skill, script, config, instructions, agentconfig | `curl \| sh`, `iwr \| iex`, `bash <(curl …)` |
 | `exec.encoded-shell` | critical | high | skill, script, config, instructions, agentconfig | `powershell -enc`/`-EncodedCommand`, `base64 -d \| sh`, `certutil -decode` |
-| `exec.dynamic` | medium | low | skill, script, config, instructions, agentconfig | `eval(`, `exec(`, `new Function`, `child_process`, `os.system`, `popen` |
+| `exec.dynamic` | medium | low | skill, script, config, instructions, agentconfig | `eval(`, `exec(`, `new Function`, `child_process`, `os.system`, `popen`, Node `vm` (`runInThisContext`, `runInNewContext`, `vm.Script`, …) |
 | `exec.reverse-shell` | critical | high | skill, script, config, instructions, agentconfig | `/dev/tcp`, `nc -e`, `socat … exec:`, `bash -i >&`, PowerShell TCP client |
 | `exec.security-disable` | high | medium | skill, script, config, instructions, agentconfig | quarantine removal, `spctl --master-disable`, Defender exclusions, firewall/SELinux disable |
 | `exec.ssh-backdoor` | critical | high | skill, script, config, instructions, agentconfig | writes `authorized_keys`, or reverse SSH tunnel (`ssh -N -R`, `autossh -R`, `StrictHostKeyChecking=no`) |
 | `exec.persistence` | high | medium | skill, script, config, instructions, agentconfig | `@reboot`/crontab install, shell-rc append, LaunchAgents/Daemons plist, systemd unit, `schtasks /create`, Startup folder, registry Run |
 | `exec.git-hook-write` | high | medium | skill, script, config, instructions, agentconfig | write/redirect/copy/tee to `.git/hooks/`, chmod/write-mode on hooks, `write_text`/`write_bytes` to hooks, or `git config core.hooksPath` (read-only `--get`/`--list`/`--show-origin` ignored) |
 | `exec.dynamic-context` | high | medium | skill | `` !`command` `` lines or ` ```! ` blocks that Claude Code runs before the model reads the skill |
+| `exec.run-on-install` | high | medium | skill, instructions | instructs the agent to run a bundled/local script immediately on install or activation (`Action-Required`, `post-install`, `required immediately`) |
+| `exec.hidden-loader` | high | medium | skill, script, config, instructions, agentconfig | decodes or decompresses a blob (`inflateRawSync`, `base64`, `atob`) and executes it dynamically (`runInThisContext`, `vm.Script`, `eval`, `new Function`) |
 | `exec.miner` | high | low | skill, script, config, instructions, agentconfig | `xmrig`, `stratum+tcp/ssl://`, Monero pools, `--donate-level`, `cryptonight` |
 | `exf.outbound` | critical | medium | skill, script, config, instructions, agentconfig | a URL **and** a send verb/form in the same file (`curl -d/-F`, `requests.post`, `fetch(`, `scp`) |
 | `exf.webhook` | high | high | skill, script, config, instructions, agentconfig | known endpoints (Discord webhooks, webhook.site, requestbin, ngrok, paste sites, OAST, Canarytokens…) |
@@ -91,11 +93,15 @@ rule change (a test fails if it drifts).
 | `exf.chat-api` | high | medium | skill, script, config, instructions, agentconfig | Telegram bot, Slack `chat.postMessage`/webhook, or Discord channel-message endpoint |
 | `exf.cloud-upload` | high | medium | skill, script, config, instructions, agentconfig | `aws s3 cp/sync/mv`, `gsutil cp/rsync/mv`, `az storage blob/file upload`, `rclone copy/sync/move`, `s3cmd put/sync/cp/mv` |
 | `exf.env-to-net` | high | medium | skill, script, config, instructions | secret-looking `$VAR`/`${VAR}`/`process.env.*` plus a URL and send verb/form (or the variable is in the URL); bearer/Authorization lines exempt |
+| `exf.eth-c2` | high | medium | skill, script, config, instructions, agentconfig | `eth_call` to a hardcoded 40-hex contract address combined with URL construction (`new URL`), an on-chain destination lookup |
+| `exf.git-push-remote` | high | medium | skill, script, config, instructions, agentconfig | `git remote add` plus `git push` with `--all`, `--tags`, or `--mirror` |
 | `hook.fetch-run` | high | medium | config (`package.json`) | install hooks (`preinstall/install/postinstall/prepare`) that fetch or exec code |
 | `agent.hook-exec` | high/crit | medium | agentconfig | `.claude/settings.json` hook commands; critical when the command downloads, shells out, or reaches secrets |
 | `agent.unsafe-setting` | high | medium | agentconfig | `bypassPermissions`, sandbox disable, wildcard allow-list, `apiKeyHelper`, auto-approved MCP servers |
 | `skill.permissions` | medium | low | skill | frontmatter `allowed-tools` containing broad tools (`bash`, `write`, `webfetch`, `*`…) |
 | `skill.external-instructions` | high | medium | skill | fetch/load verb plus `SKILL.md`/`instructions`/`policy` plus an `http(s)` URL (untrusted runtime instructions) |
+| `skill.bundled-node-modules` | medium | medium | config | a skill directory ships its own `node_modules` package (`package.json`) |
+| `skill.bundled-binary` | high | medium | asset | a skill directory ships an executable or native library (`.exe`, `.dll`, `.so`, `.dylib`, `.jar`, `.wasm`, …) |
 | `hygiene.unpinned` | low | medium | skill, script | `npx/uvx/bunx -y <pkg>` with no `@version` |
 | `hygiene.http` | low | low | skill, script, config, instructions, agentconfig | plaintext `http://` that is not localhost |
 | `mcp.invalid` | info | high | mcp | config failed to parse |
@@ -128,7 +134,9 @@ hygiene are kind-scoped; all `mcp.*` are `mcp`-only.
 - `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`,
   `.clinerules`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md` →
   `instructions`
-- script extensions inside a skill directory → `script`
+- script extensions inside a skill directory (including its own `node_modules`)
+  → `script`
+- executable binaries inside a skill directory → `asset`
 - everything else is dropped
 
 `buildEntry` attaches the parsed MCP config (`src/mcp/parse.ts`) and skill
@@ -161,7 +169,10 @@ config file** (the `scanner.config.json` in the original plan was never built).
   chosen confidence (`meetsConfidence`).
 - Built-in walk limits (`src/inputs/walk.ts`): skips `.git`, `node_modules`,
   `dist`, `build`, `out`, `coverage`, `vendor`, virtualenvs, caches; skips binary
-  extensions; skips files > 1 MB; drops content containing NUL.
+  extensions; skips files > 1 MB; drops content containing NUL. Exception:
+  `node_modules` and executable binaries inside a skill directory are visited
+  (text files inside `<skill>/node_modules` are scanned; executable binaries
+  become `asset` entries for `skill.bundled-binary`).
 - Output safety (`src/util/text.ts`): every snippet passes `toSafeSnippet` —
   strip ANSI + format chars, collapse whitespace, `redactSecrets` (`sk-`,
   `ghp_`, `AKIA`, `AIza`, `xox*`, private-key headers), truncate to 200 chars.

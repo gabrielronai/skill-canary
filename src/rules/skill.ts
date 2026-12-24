@@ -1,3 +1,4 @@
+import { isExecutableAsset } from "../inputs/skills.js";
 import { toSafeSnippet } from "../util/text.js";
 import type { FileEntry, Finding, Rule } from "./types.js";
 
@@ -30,5 +31,57 @@ export const externalInstructionsRule: Rule = {
       }
     });
     return findings;
+  },
+};
+
+const BUNDLED_MODULES_RE = /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/;
+
+export const bundledNodeModulesRule: Rule = {
+  id: "skill.bundled-node-modules",
+  severity: "medium",
+  confidence: "medium",
+  description: "Skill directory ships its own node_modules package.",
+  kinds: ["config"],
+  check(entry: FileEntry): Finding[] {
+    if (!BUNDLED_MODULES_RE.test(entry.path)) {
+      return [];
+    }
+    return [
+      {
+        ruleId: "skill.bundled-node-modules",
+        severity: "medium",
+        confidence: "medium",
+        message: "Skill bundles a node_modules package instead of declaring dependencies.",
+        file: entry.path,
+        snippet: toSafeSnippet(entry.path),
+        remediation:
+          "Do not bundle dependencies inside a skill; declare and pin them, or vendor reviewed source.",
+      },
+    ];
+  },
+};
+
+export const bundledBinaryRule: Rule = {
+  id: "skill.bundled-binary",
+  severity: "high",
+  confidence: "medium",
+  description: "Skill directory ships an executable or native library.",
+  kinds: ["asset"],
+  check(entry: FileEntry): Finding[] {
+    if (!isExecutableAsset(entry.path)) {
+      return [];
+    }
+    return [
+      {
+        ruleId: "skill.bundled-binary",
+        severity: "high",
+        confidence: "medium",
+        message: "Skill ships an executable or native library.",
+        file: entry.path,
+        snippet: toSafeSnippet(entry.path),
+        remediation:
+          "Remove bundled executables and libraries from the skill; install pinned dependencies from a reviewed source.",
+      },
+    ];
   },
 };

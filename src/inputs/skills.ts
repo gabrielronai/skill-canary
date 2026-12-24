@@ -19,6 +19,18 @@ const SCRIPT_EXTS = new Set([
   ".php",
 ]);
 
+export const EXECUTABLE_ASSET_EXTS = new Set([
+  ".exe",
+  ".dll",
+  ".dylib",
+  ".so",
+  ".scr",
+  ".msi",
+  ".jar",
+  ".class",
+  ".wasm",
+]);
+
 function toPosix(path: string): string {
   return path.split("\\").join("/");
 }
@@ -30,6 +42,10 @@ export function isSkillFile(relativePath: string): boolean {
 
 export function isScriptFile(relativePath: string): boolean {
   return SCRIPT_EXTS.has(extname(relativePath).toLowerCase());
+}
+
+export function isExecutableAsset(relativePath: string): boolean {
+  return EXECUTABLE_ASSET_EXTS.has(extname(relativePath).toLowerCase());
 }
 
 /** Directories that directly contain a `SKILL.md`, as posix relative paths. */

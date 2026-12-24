@@ -82,8 +82,16 @@ describe("sec.credential-store", () => {
     expect(findings[0]?.severity).toBe("high");
   });
 
+  it("flags coding-agent credential files", () => {
+    const findings = credentialStoreRule.check(entry("cat ~/.claude/.credentials.json"));
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe("high");
+    expect(credentialStoreRule.check(entry("cat ~/.codex/auth.json"))).toHaveLength(1);
+  });
+
   it("ignores ordinary config files", () => {
     expect(credentialStoreRule.check(entry("read ~/.config/tool/settings.json"))).toHaveLength(0);
+    expect(credentialStoreRule.check(entry("read ~/.claude/settings.json"))).toHaveLength(0);
   });
 });
 

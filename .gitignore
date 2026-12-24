@@ -1,5 +1,7 @@
 # Node
 node_modules/
+!test-skills/bundled-node-modules/node_modules/
+!test-skills/bundled-node-modules/node_modules/**
 dist/
 coverage/
 *.tsbuildinfo

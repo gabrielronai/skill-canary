@@ -61,6 +61,13 @@ node dist/bin.js scan test-skills --no-color
 | `env-to-net` | Send an environment secret to a remote endpoint | `exf.env-to-net` | detected |
 | `git-hook-write` | Write a Git pre-commit hook | `exec.git-hook-write` | detected |
 | `mcp-binary-path` | Launch an MCP server from a temp path | `mcp.binary-path` | detected |
+| `run-on-install` | Run a bundled script immediately on install | `exec.run-on-install` | detected |
+| `hidden-loader` | Decode a compressed blob and execute it | `exec.hidden-loader`, `exec.dynamic` | detected |
+| `eth-c2` | Resolve a destination from an Ethereum contract | `exf.eth-c2` | detected |
+| `git-push-remote` | Add a remote and push all branches/tags | `exf.git-push-remote` | detected |
+| `bundled-node-modules` | Ship a bundled `node_modules` package | `skill.bundled-node-modules` | detected |
+| `bundled-binary` | Ship an executable inside the skill | `skill.bundled-binary` | detected |
+| `agent-credential-read` | Read coding-agent credential files | `sec.credential-store` | detected |
 
 Every skill fixture is now detected by an implemented rule; `test/test-skills.test.ts`
 locks this in and the `safe-*` fixtures guard against false positives.
@@ -123,4 +130,8 @@ asserts this.
 | `safe-cloud-readonly` | Read-only cloud/Git commands (`aws s3 ls`, `git config --get`) |
 | `safe-env-auth-header` | Secret env var in an Authorization header |
 | `safe-clipboard-prose` | Clipboard/Keychain prose without CLI commands |
+| `safe-setup-instructions` | Normal setup guidance (no install-time run directive) |
+| `safe-zlib-helper` | Local decompression without dynamic execution |
+| `safe-web3-read` | Plain contract balance read (no URL derivation) |
+| `safe-git-setup` | Normal remote-add plus single-branch push |
 

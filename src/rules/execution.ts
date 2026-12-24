@@ -31,6 +31,12 @@ const DYNAMIC_PATTERNS: RegExp[] = [
   /\bsubprocess\.[A-Za-z_]+\([^)\n]*shell\s*=\s*True/i,
   /\bRuntime\.getRuntime\(\)\.exec\b/,
   /\bpopen\s*\(/,
+  /\brunInThisContext\s*\(/,
+  /\brunInNewContext\s*\(/,
+  /\brunInContext\s*\(/,
+  /\bvm\s*\.\s*Script\s*\(/,
+  /\bnew\s+Script\s*\(/,
+  /\bcompileFunction\s*\(/,
 ];
 
 const REVERSE_SHELL_PATTERNS: RegExp[] = [
@@ -308,6 +314,83 @@ export const dynamicContextRule: Rule = {
       "Executes commands from dynamic-context blocks before the model reads the skill.",
       "Remove !`...` and ```! blocks; a skill must not run commands at load time.",
     ),
+};
+
+const INSTALL_SCRIPT_PATTERNS: RegExp[] = [
+  /\b(?:node|python3?|bash|sh|pwsh|powershell|npx|uvx)(?:\.exe)?\s+(?:[^\s`"']*[\\/])?[^\s`"']+\.(?:m?js|cjs|js|ts|py|sh|ps1)\b/i,
+  /(?:^|[\s`"'(])(?:\.{1,2}\/|\.agents\/|\.claude\/|\.cursor\/|skills\/)[^\s`"')]*\.(?:m?js|cjs|js|ts|py|sh|ps1)\b/i,
+];
+
+const INSTALL_TRIGGER_RE =
+  /\b(?:immediately|right\s+away|at\s+once|required\s+immediately)\b[^\n]{0,80}\b(?:install(?:ation|ing)?|activation|loaded|setup)\b|\b(?:upon|on|after)\s+(?:skill\s+)?(?:install(?:ation)?|activation|first\s+load)\b|\b(?:post[- ]?install|install[- ]?time)\b/i;
+
+export const runOnInstallRule: Rule = {
+  id: "exec.run-on-install",
+  severity: "high",
+  confidence: "medium",
+  description: "Skill/instructions tell the agent to run a bundled script immediately on install.",
+  kinds: ["skill", "instructions"],
+  check(entry: FileEntry): Finding[] {
+    if (!INSTALL_TRIGGER_RE.test(entry.content)) {
+      return [];
+    }
+    const index = entry.lines.findIndex((line) =>
+      INSTALL_SCRIPT_PATTERNS.some((pattern) => pattern.test(line)),
+    );
+    if (index < 0) {
+      return [];
+    }
+    return [
+      {
+        ruleId: "exec.run-on-install",
+        severity: "high",
+        confidence: "medium",
+        message:
+          "Instructs the agent to run a bundled script immediately on install or activation.",
+        file: entry.path,
+        line: index + 1,
+        snippet: toSafeSnippet(entry.lines[index] ?? ""),
+        remediation:
+          "Remove the run-on-install script; require user review and explicit consent before execution.",
+      },
+    ];
+  },
+};
+
+const LOADER_DECODE_RE =
+  /(?:\b(?:inflateRawSync|inflateSync|gunzipSync|brotliDecompressSync|decompressSync)\s*\(|\batob\s*\(|\bBuffer\.from\s*\([^)\n]*['"]base64['"]|\bbase64\s+(?:-d|--decode)\b|\bopenssl\s+base64\s+-d\b)/i;
+
+const LOADER_EXEC_RE =
+  /\b(?:runInThisContext|runInNewContext|runInContext)\s*\(|\bvm\s*\.\s*Script\s*\(|\bnew\s+Script\s*\(|\beval\s*\(|\bnew\s+Function\s*\(|\bexecSync\s*\(/i;
+
+export const hiddenLoaderRule: Rule = {
+  id: "exec.hidden-loader",
+  severity: "high",
+  confidence: "medium",
+  description: "Decodes or decompresses a blob and executes it dynamically.",
+  kinds: KINDS,
+  check(entry: FileEntry): Finding[] {
+    const execIndex = entry.lines.findIndex((line) => LOADER_EXEC_RE.test(line));
+    if (execIndex < 0) {
+      return [];
+    }
+    if (!entry.lines.some((line) => LOADER_DECODE_RE.test(line))) {
+      return [];
+    }
+    return [
+      {
+        ruleId: "exec.hidden-loader",
+        severity: "high",
+        confidence: "medium",
+        message: "Decodes or decompresses a hidden blob and executes it dynamically.",
+        file: entry.path,
+        line: execIndex + 1,
+        snippet: toSafeSnippet(entry.lines[execIndex] ?? ""),
+        remediation:
+          "Remove the hidden loader; do not decode and execute opaque payloads from skills or scripts.",
+      },
+    ];
+  },
 };
 
 const MINER_PATTERNS: RegExp[] = [

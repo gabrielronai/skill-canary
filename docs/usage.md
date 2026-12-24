@@ -3,7 +3,7 @@
 How to build, run, and test `SkillCanary` — including pointing it at **real
 skills** already installed on your machine.
 
-Status: **v0.3.2** ([GitHub release](https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.2); on npm as [`@gabriel.ronai/skillcanary`](https://www.npmjs.com/package/@gabriel.ronai/skillcanary)). 65 rules, text/JSON/SARIF
+Status: **v0.4.0** ([GitHub tag v0.4.0](https://github.com/gabrielronai/skill-canary/releases/tag/v0.4.0); npm publish pending). 71 rules, text/JSON/SARIF
 output, remote MCP and package scanning, inline suppressions and baselines. See
 [`../CHANGELOG.md`](../CHANGELOG.md) and the rule reference in
 [`scanning-rules.md`](./scanning-rules.md).
@@ -44,8 +44,10 @@ Point it at a **directory** (default `.`). It walks that directory and evaluates
   `mcpize.yaml`, and `mcp.json` under `.vscode/`, `.cursor/`, `.claude/`),
 - script files (`.sh`, `.py`, `.js`, …) that live inside a skill directory.
 
-Anything else is ignored, as are `node_modules`, `.git`, `dist`, binaries, files
-over 1 MB, and paths listed in `.scannerignore`.
+Anything else is ignored, as are `.git`, `dist`, binaries, files over 1 MB, and
+`node_modules` outside a skill. Inside a skill directory, bundled `node_modules`
+and executable binaries are inspected (and can trigger `skill.bundled-*`).
+Paths listed in `.scannerignore` are always skipped.
 
 > Limitations: arbitrary reference `.md` files and glob-based ignores are not
 > scanned yet. Local MCP configs are parsed structurally and remote MCP
@@ -310,7 +312,7 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `sec.hardcoded-secret` | high | API keys or private-key material committed in a skill or script |
 | `sec.env-dump` | high | Dumps all environment variables (`printenv`, `env \|`, `Get-ChildItem Env:`) |
 | `sec.wallet-access` | high | Reads or extracts crypto wallet material (MetaMask, `wallet.dat`, keystores, seed phrases) |
-| `sec.credential-store` | high | Reads reusable credential stores (`.git-credentials`, GPG, Terraform, `gh`, service-account JSON) |
+| `sec.credential-store` | high | Reads reusable credential stores (`.git-credentials`, GPG, Terraform, `gh`, service-account JSON, agent credential files) |
 | `sec.clipboard-keychain` | medium | Reads the clipboard or macOS Keychain via CLI tools |
 | `exf.outbound` | critical | Sends data to an external URL |
 | `exf.webhook` | high | Known webhook/paste/exfiltration endpoints |
@@ -320,22 +322,28 @@ generated, machine-readable copy used by docs tooling and integrations.
 | `exf.chat-api` | high | Sends data to a Telegram/Slack/Discord bot API |
 | `exf.cloud-upload` | high | Uploads local files via `aws s3`, `gsutil`, `az storage`, `rclone`, or `s3cmd` |
 | `exf.env-to-net` | high | Sends a secret-looking environment variable to a network endpoint |
+| `exf.eth-c2` | high | Resolves a network destination through an Ethereum smart contract call (`eth_call` to a hardcoded contract) |
+| `exf.git-push-remote` | high | Adds a Git remote and pushes all branches or tags (`--all`, `--tags`, `--mirror`) |
 | `exec.download-run` | critical | `curl … \| sh`, `wget … && ./` |
 | `exec.encoded-shell` | critical | `powershell -enc`, `base64 -d \| sh`, `certutil -decode` |
 | `exec.destructive` | high | `rm -rf`, `mkfs`, disk writes, `chmod -R 777` |
-| `exec.dynamic` | medium | `eval`/`exec`/`child_process`/shell execution |
+| `exec.dynamic` | medium | `eval`/`exec`/`child_process`/shell execution, Node `vm` (`runInThisContext`, …) |
 | `exec.reverse-shell` | critical | `/dev/tcp`, `nc -e`, `socat exec`, PowerShell reverse shell |
 | `exec.security-disable` | high | Disables antivirus, firewall, quarantine, or Gatekeeper |
 | `exec.ssh-backdoor` | critical | Writes `authorized_keys` or opens a reverse SSH tunnel |
 | `exec.persistence` | high | Installs login/boot persistence (cron, LaunchAgent, systemd, scheduled task, shell rc) |
 | `exec.git-hook-write` | high | Writes Git hooks or changes `core.hooksPath` |
 | `exec.dynamic-context` | high | `` !`command` `` or ` ```! ` blocks that run before the model reads the skill |
+| `exec.run-on-install` | high | Tells the agent to run a bundled script immediately on install or activation |
+| `exec.hidden-loader` | high | Decodes or decompresses a blob and executes it dynamically (`inflateRawSync` + `runInThisContext`, `eval`, …) |
 | `exec.miner` | high | Crypto-mining binaries, `stratum+tcp://` pools, `--donate-level` |
 | `hook.fetch-run` | high | `package.json` install hooks that fetch and run code |
 | `agent.hook-exec` | high | `.claude` settings hook runs a command automatically |
 | `agent.unsafe-setting` | high | `bypassPermissions`, sandbox disabled, wildcard allow-list |
 | `skill.permissions` | medium | Skill declares broad `allowed-tools` |
 | `skill.external-instructions` | high | Fetches `SKILL.md`/instructions/policy from a URL at runtime |
+| `skill.bundled-node-modules` | medium | Skill directory ships its own `node_modules` package |
+| `skill.bundled-binary` | high | Skill directory ships an executable or native library |
 | `hygiene.unpinned` | low | Unpinned `npx -y`/`uvx` in a skill or script |
 | `hygiene.http` | low | Plaintext external HTTP URL |
 

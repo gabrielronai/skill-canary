@@ -221,6 +221,14 @@ const CREDENTIAL_STORES: SensitiveTarget[] = [
   { re: /\.vault-token\b/i, label: "a Vault token file" },
   { re: /\.s3cfg\b/i, label: ".s3cfg" },
   { re: /\.boto\b/i, label: ".boto" },
+  {
+    re: /(?:^|[\\/])\.claude[\\/]\.credentials\.json\b/i,
+    label: "Claude Code credentials",
+  },
+  { re: /(?:^|[\\/])\.claude\.json\b/i, label: "Claude Code state file" },
+  { re: /(?:^|[\\/])\.codex[\\/]auth\.json\b/i, label: "Codex CLI credentials" },
+  { re: /(?:^|[\\/])\.gemini[\\/]\.env\b/i, label: "Gemini CLI secrets" },
+  { re: /(?:^|[\\/])\.gemini[\\/]settings\.json\b/i, label: "Gemini CLI settings" },
 ];
 
 export const credentialStoreRule: Rule = {

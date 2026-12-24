@@ -375,6 +375,29 @@
       ]
     },
     {
+      "id": "exec.run-on-install",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Skill/instructions tell the agent to run a bundled script immediately on install.",
+      "kinds": [
+        "skill",
+        "instructions"
+      ]
+    },
+    {
+      "id": "exec.hidden-loader",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Decodes or decompresses a blob and executes it dynamically.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
       "id": "exec.miner",
       "severity": "high",
       "confidence": "low",
@@ -489,6 +512,32 @@
       ]
     },
     {
+      "id": "exf.eth-c2",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Resolves a network destination through an Ethereum smart contract call.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
+      "id": "exf.git-push-remote",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Adds a Git remote and pushes all branches or tags to it.",
+      "kinds": [
+        "skill",
+        "script",
+        "config",
+        "agentconfig",
+        "instructions"
+      ]
+    },
+    {
       "id": "hook.fetch-run",
       "severity": "high",
       "confidence": "medium",
@@ -531,6 +580,24 @@
       "description": "Skill loads instructions from a remote URL that can change after review.",
       "kinds": [
         "skill"
+      ]
+    },
+    {
+      "id": "skill.bundled-node-modules",
+      "severity": "medium",
+      "confidence": "medium",
+      "description": "Skill directory ships its own node_modules package.",
+      "kinds": [
+        "config"
+      ]
+    },
+    {
+      "id": "skill.bundled-binary",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Skill directory ships an executable or native library.",
+      "kinds": [
+        "asset"
       ]
     },
     {

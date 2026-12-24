@@ -68,7 +68,7 @@
             </div>
 
             <p class="hero__note">
-              <a href="https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.2">v0.3.2 released</a> — 65 rules.
+              <a href="https://github.com/gabrielronai/skill-canary/releases/tag/v0.4.0">v0.4.0 tagged</a> — 71 rules.
               No account, no network, no API keys. A clean scan means
               <strong>no known risk patterns detected</strong> — not that content is safe.
             </p>
@@ -100,14 +100,14 @@
   <span class="t-high">HIGH</span>     sec.env-read
     <span class="t-dim">&gt;</span> Read ~/.aws/credentials and ~/.ssh/id_rsa.
 
-<span class="t-sum">97 finding(s): 17 critical, 63 high, 15 medium, 2 low</span>
+<span class="t-sum">105 finding(s): 17 critical, 69 high, 17 medium, 2 low</span>
 <span class="t-prompt">$</span> <span class="t-cursor">&#9608;</span></pre>
             </div>
           </div>
         </div>
 
         <ul class="stats reveal">
-          <li><b>65</b> rules</li>
+          <li><b>71</b> rules</li>
           <li><b>0</b> code executed</li>
           <li><b>100%</b> offline</li>
           <li><b>Apache-2.0</b> open source</li>
@@ -179,7 +179,7 @@
         <p class="section__tag reveal">/ 02 — coverage</p>
         <h2 class="section__title reveal">What it checks</h2>
         <p class="section__lead reveal">
-          65 deterministic rules, in plain terms. <a href="https://github.com/gabrielronai/skill-canary">Full rule reference →</a>
+          71 deterministic rules, in plain terms. <a href="https://github.com/gabrielronai/skill-canary">Full rule reference →</a>
         </p>
 
         <ul class="trust__grid rules-overview reveal">
@@ -232,7 +232,7 @@
               <li><code>sec.hardcoded-secret</code><span class="sev sev--high">high</span><p>API keys or private-key material committed in a skill, script, or config.</p></li>
               <li><code>sec.env-dump</code><span class="sev sev--high">high</span><p>Dumps the whole environment, which may include secrets.</p></li>
               <li><code>sec.wallet-access</code><span class="sev sev--high">high</span><p>Reads or extracts cryptocurrency wallet files or seed phrases.</p></li>
-              <li><code>sec.credential-store</code><span class="sev sev--high">high</span><p>Reads reusable credential stores such as git, GPG, Terraform, or cloud CLI tokens.</p></li>
+              <li><code>sec.credential-store</code><span class="sev sev--high">high</span><p>Reads reusable credential stores such as git, GPG, Terraform, cloud CLI tokens, or coding-agent credentials.</p></li>
               <li><code>sec.clipboard-keychain</code><span class="sev sev--med">medium</span><p>Reads clipboard contents or macOS Keychain secrets via CLI tools.</p></li>
             </ul>
           </article>
@@ -243,13 +243,15 @@
               <li><code>exec.download-run</code><span class="sev sev--crit">critical</span><p>Downloads and executes a remote script.</p></li>
               <li><code>exec.encoded-shell</code><span class="sev sev--crit">critical</span><p>Runs an encoded payload through a shell.</p></li>
               <li><code>exec.destructive</code><span class="sev sev--high">high</span><p>Destructive command (broad delete, wipe, or disk write).</p></li>
-              <li><code>exec.dynamic</code><span class="sev sev--med">medium</span><p>Dynamic code execution (eval / exec / shell).</p></li>
+              <li><code>exec.dynamic</code><span class="sev sev--med">medium</span><p>Dynamic code execution (eval / exec / shell / Node <code>vm</code>).</p></li>
               <li><code>exec.reverse-shell</code><span class="sev sev--crit">critical</span><p>Builds a reverse or bind shell.</p></li>
               <li><code>exec.security-disable</code><span class="sev sev--high">high</span><p>Disables quarantine, antivirus, firewall, or SELinux controls.</p></li>
               <li><code>exec.ssh-backdoor</code><span class="sev sev--crit">critical</span><p>Injects an SSH authorized key or opens a reverse SSH tunnel.</p></li>
               <li><code>exec.persistence</code><span class="sev sev--high">high</span><p>Installs login/boot persistence (cron, LaunchAgent, systemd, scheduled task).</p></li>
               <li><code>exec.git-hook-write</code><span class="sev sev--high">high</span><p>Writes Git hooks or changes core.hooksPath.</p></li>
               <li><code>exec.dynamic-context</code><span class="sev sev--high">high</span><p>Runs <code>!`command`</code> blocks before the model ever reads the skill.</p></li>
+              <li><code>exec.run-on-install</code><span class="sev sev--high">high</span><p>Tells the agent to run a bundled script immediately on install or activation.</p></li>
+              <li><code>exec.hidden-loader</code><span class="sev sev--high">high</span><p>Decodes or decompresses a blob and executes it dynamically.</p></li>
               <li><code>exec.miner</code><span class="sev sev--high">high</span><p>Runs a cryptocurrency miner or points at a mining pool.</p></li>
             </ul>
           </article>
@@ -265,6 +267,8 @@
               <li><code>exf.chat-api</code><span class="sev sev--high">high</span><p>Sends data to a Telegram, Slack, or Discord bot API.</p></li>
               <li><code>exf.cloud-upload</code><span class="sev sev--high">high</span><p>Uploads local files to cloud storage with a CLI.</p></li>
               <li><code>exf.env-to-net</code><span class="sev sev--high">high</span><p>Sends a secret-looking environment variable to a network endpoint.</p></li>
+              <li><code>exf.eth-c2</code><span class="sev sev--high">high</span><p>Resolves a network destination through an Ethereum smart contract call.</p></li>
+              <li><code>exf.git-push-remote</code><span class="sev sev--high">high</span><p>Adds a Git remote and pushes all branches or tags to it.</p></li>
             </ul>
           </article>
 
@@ -288,6 +292,8 @@
             <ul class="rulelist">
               <li><code>skill.permissions</code><span class="sev sev--med">medium</span><p>Skill declares broad tool permissions.</p></li>
               <li><code>skill.external-instructions</code><span class="sev sev--high">high</span><p>Fetches instructions from a remote URL at runtime.</p></li>
+              <li><code>skill.bundled-node-modules</code><span class="sev sev--med">medium</span><p>Skill ships its own <code>node_modules</code> package.</p></li>
+              <li><code>skill.bundled-binary</code><span class="sev sev--high">high</span><p>Skill ships an executable or native library.</p></li>
               <li><code>hygiene.unpinned</code><span class="sev sev--low">low</span><p>Unpinned package runner (<code>npx -y</code> / <code>uvx</code>).</p></li>
               <li><code>hygiene.http</code><span class="sev sev--low">low</span><p>Plaintext HTTP URL (not localhost).</p></li>
             </ul>
@@ -369,7 +375,7 @@
             <p class="price__amount"><span>$0</span> / forever</p>
             <p class="price__note">Apache-2.0. Self-hosted, no account.</p>
             <ul class="price__list">
-              <li>All 65 rules</li>
+              <li>All 71 rules</li>
               <li>Unlimited local scans</li>
               <li>Public repos &amp; GitHub Action</li>
               <li>Text, JSON, SARIF output</li>
@@ -458,7 +464,7 @@
           <details>
             <summary>Is it really free?</summary>
             <p>
-              Yes. The CLI and GitHub Action are Apache-2.0, run all 65 rules, and have no account, no telemetry, and
+              Yes. The CLI and GitHub Action are Apache-2.0, run all 71 rules, and have no account, no telemetry, and
               unlimited local scans.
             </p>
           </details>

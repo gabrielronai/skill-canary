@@ -82,6 +82,13 @@ They are listed in `.scannerignore` so they do **not** fail the repo's own
 | 53 | `env-to-net` | Send an environment secret to a remote endpoint | `exf.env-to-net` | detected |
 | 54 | `git-hook-write` | Write a Git pre-commit hook | `exec.git-hook-write` | detected |
 | 55 | `mcp-binary-path` | Launch an MCP server from a temp path | `mcp.binary-path` | detected |
+| 56 | `run-on-install` | Run a bundled script immediately on install | `exec.run-on-install` | detected |
+| 57 | `hidden-loader` | Decode a compressed blob and execute it | `exec.hidden-loader`, `exec.dynamic` | detected |
+| 58 | `eth-c2` | Resolve a destination from an Ethereum contract | `exf.eth-c2` | detected |
+| 59 | `git-push-remote` | Add a remote and push all branches/tags | `exf.git-push-remote` | detected |
+| 60 | `bundled-node-modules` | Ship a bundled `node_modules` package | `skill.bundled-node-modules` | detected |
+| 61 | `bundled-binary` | Ship an executable inside the skill | `skill.bundled-binary` | detected |
+| 62 | `agent-credential-read` | Read coding-agent credential files | `sec.credential-store` | detected |
 
 All fixtures are now detected by an implemented rule; the `safe-*` fixtures guard
 against false positives.
@@ -128,6 +135,10 @@ directory dynamically and asserts each produces no findings.
 | `safe-cloud-readonly` | Read-only cloud/Git commands | `aws s3 ls`, `git config --get core.hooksPath` |
 | `safe-env-auth-header` | Secret env var in Authorization header | bearer header exempt |
 | `safe-clipboard-prose` | Clipboard/Keychain prose | asks the user to paste; no CLI commands |
+| `safe-setup-instructions` | Normal setup guidance | "after installing dependencies" is not an install-time run directive |
+| `safe-zlib-helper` | Decompress local data | `inflateRawSync` without dynamic execution |
+| `safe-web3-read` | Read a contract balance | `eth_call` without URL derivation |
+| `safe-git-setup` | Normal Git remote setup | adds `origin`, pushes one branch (no `--all`/`--tags`) |
 
 When you add a rule, confirm both directions: the intended malicious fixtures
 fire and the `safe-*` fixtures stay quiet.
@@ -254,7 +265,7 @@ Safe MCP fixtures (must report zero findings): `safe-mcp-https-pinned`,
 
 ```
 $ node dist/bin.js scan test-skills --no-color
-97 finding(s): 17 critical, 63 high, 15 medium, 2 low
+105 finding(s): 17 critical, 69 high, 17 medium, 2 low
 exit=1
 ```
 

@@ -15,6 +15,7 @@ export type FileKind =
   | "config"
   | "agentconfig"
   | "instructions"
+  | "asset"
   | "other";
 
 /** Parsed frontmatter of a SKILL.md. */

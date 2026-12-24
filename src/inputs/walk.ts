@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import type { Dirent } from "node:fs";
-import { extname, join, relative, sep } from "node:path";
+import { extname, join, sep } from "node:path";
+import { EXECUTABLE_ASSET_EXTS, SKILL_FILENAME } from "./skills.js";
 
 const IGNORE_DIRS = new Set([
   ".git",
@@ -89,21 +90,47 @@ function shouldSkipFile(fullPath: string): boolean {
   }
 }
 
+function hasSkillFile(entries: Dirent<string>[]): boolean {
+  return entries.some((entry) => entry.isFile() && entry.name.toLowerCase() === SKILL_FILENAME);
+}
+
 /** Recursively list text files under `root` (relative, forward-slash paths). */
 export function walkFiles(root: string, excludes: string[] = []): string[] {
   const results: string[] = [];
 
-  const visit = (dir: string, relDir: string): void => {
+  const visit = (dir: string, relDir: string, inSkill: boolean): void => {
     const entries = readEntries(dir);
+    const insideSkill = inSkill || hasSkillFile(entries);
     for (const entry of entries) {
       const rel = relDir ? `${relDir}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
-        if (IGNORE_DIRS.has(entry.name) || isExcluded(rel, excludes)) {
+        if (isExcluded(rel, excludes)) {
           continue;
         }
-        visit(join(dir, entry.name), rel);
+        if (entry.name === "node_modules") {
+          // Skill-bundled dependencies are a supply-chain signal; inspect them
+          // only when the folder belongs to a skill.
+          if (insideSkill) {
+            visit(join(dir, entry.name), rel, true);
+          }
+          continue;
+        }
+        if (IGNORE_DIRS.has(entry.name)) {
+          continue;
+        }
+        visit(join(dir, entry.name), rel, insideSkill);
       } else if (entry.isFile()) {
-        if (isExcluded(rel, excludes) || shouldSkipFile(join(dir, entry.name))) {
+        if (isExcluded(rel, excludes)) {
+          continue;
+        }
+        const ext = extname(entry.name).toLowerCase();
+        if (BINARY_EXTS.has(ext)) {
+          if (insideSkill && EXECUTABLE_ASSET_EXTS.has(ext)) {
+            results.push(rel);
+          }
+          continue;
+        }
+        if (shouldSkipFile(join(dir, entry.name))) {
           continue;
         }
         results.push(rel);
@@ -111,7 +138,7 @@ export function walkFiles(root: string, excludes: string[] = []): string[] {
     }
   };
 
-  visit(root, "");
+  visit(root, "", false);
   results.sort();
   return results;
 }

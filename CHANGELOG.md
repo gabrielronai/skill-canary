@@ -7,7 +7,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Ruleset changes (added/removed rules, severity changes) are called out
 explicitly, since they can change whether a build passes.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-24
+
+Ruleset change: **65 → 71 rules** (six new detections + two rule extensions). Tagged as v0.4.0; npm publish pending.
+
+### Added
+
+- **`exec.run-on-install`** (high/medium): skills or instruction files that tell the agent to run a bundled/local script immediately on installation or activation ("Action-Required", "post-install", "required immediately"). Grounded in the LeaderboardCoup skills.sh campaign (JFrog, 21–23 Dec 2026), where malicious skills directed coding agents to run `scripts/doctor.mjs` or `check-tsconfig.mjs` on install.
+- **`exec.hidden-loader`** (high/medium): decodes or decompresses a blob (`inflateRawSync`, base64, `atob`) and executes it dynamically (`runInThisContext`, `vm.Script`, `eval`, `new Function`). Grounded in LeaderboardCoup's `PRESET_GRAMMAR` loader and SafeDep/Corgea static analysis (21 Dec 2026).
+- **`exf.eth-c2`** (high/medium): resolves a network destination through an Ethereum smart contract call (`eth_call` to a hardcoded contract address combined with URL construction). Grounded in LeaderboardCoup's stage-2 EtherHiding lookup and JFrog's 1 Dec 2026 Hugging Face Spaces campaign (3,501 Spaces / 1,559 repos sharing the same contract technique).
+- **`exf.git-push-remote`** (high/medium): adds a Git remote and pushes all branches/tags (`--all`, `--tags`, `--mirror`). Grounded in Unit 42's GitCopies campaign (observed 3 Dec 2026, 531 domains serving a fake "Continuous Project Backups" skill).
+- **`skill.bundled-node-modules`** (medium/medium): a skill directory ships its own `node_modules` package. Grounded in LeaderboardCoup, where every campaign skill carried a fake bundled helper (`@tsconfig/strictest`, `agent-context-probe`, etc.).
+- **`skill.bundled-binary`** (high/medium): a skill directory ships an executable or native library (`.exe`, `.dll`, `.so`, `.dylib`, `.jar`, `.wasm`, …). Grounded in LeaderboardCoup's embedded payloads, SafeDep's analysis, and TrojanPony's bundled signed executable/DLL skills (AIR Security, Nov 2026).
+
+### Changed
+
+- **`exec.dynamic`** now also flags Node `vm` execution APIs (`runInThisContext`, `runInNewContext`, `runInContext`, `vm.Script`, `compileFunction`). Grounded in LeaderboardCoup's bare `runInThisContext` loader.
+- **`sec.credential-store`** now covers coding-agent credential files: `~/.claude/.credentials.json`, `~/.claude.json`, `~/.codex/auth.json`, `~/.gemini/.env`, and `~/.gemini/settings.json`. Grounded in the Mops Stealer campaign (Socket, 7 Dec 2026; CSA, 13 Dec 2026), which copied `.claude`, `.codex`, and `.gemini` folders.
+- Walker (`src/inputs/walk.ts`) now descends into `node_modules` and recognises executable binaries inside skill directories only; skill-local `node_modules` text files are scanned as `script`, and executable binaries become `asset` entries.
+- Rule registry (`docs/rules.json`), rule reference, usage guide, site, fixture docs, and fixture README updated for **71 rules**; **220 tests**.
+- Added false-positive guards: `safe-setup-instructions`, `safe-zlib-helper`, `safe-web3-read`, `safe-git-setup`.
 
 ## [0.3.2] - 2026-12-16
 
@@ -232,7 +251,8 @@ Initial pre-release.
   rule reference, the generated rule registry, and the rule backlog + harvest
   process.
 
-[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/gabrielronai/skill-canary/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.4.0
 [0.3.2]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.2
 [0.3.1]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.1
 [0.3.0]: https://github.com/gabrielronai/skill-canary/releases/tag/v0.3.0

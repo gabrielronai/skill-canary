@@ -6,9 +6,11 @@ import {
   dynamicExecRule,
   encodedShellRule,
   gitHookWriteRule,
+  hiddenLoaderRule,
   minerRule,
   persistenceRule,
   reverseShellRule,
+  runOnInstallRule,
   securityDisableRule,
   sshBackdoorRule,
 } from "./execution.js";
@@ -27,7 +29,7 @@ import {
   secretAccessRule,
   walletAccessRule,
 } from "./secretAccess.js";
-import { externalInstructionsRule } from "./skill.js";
+import { bundledBinaryRule, bundledNodeModulesRule, externalInstructionsRule } from "./skill.js";
 import { applyInlineSuppressions } from "./suppress.js";
 import type { FileEntry, Finding, Rule } from "./types.js";
 
@@ -47,6 +49,8 @@ export const ALL_RULES: Rule[] = [
   ...agentRules,
   skillPermissionsRule,
   externalInstructionsRule,
+  bundledNodeModulesRule,
+  bundledBinaryRule,
   ...hygieneRules,
   ...mcpRules,
 ];
@@ -63,6 +67,8 @@ function executionRules(): Rule[] {
     persistenceRule,
     gitHookWriteRule,
     dynamicContextRule,
+    runOnInstallRule,
+    hiddenLoaderRule,
     minerRule,
   ];
 }

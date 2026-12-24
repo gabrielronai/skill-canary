@@ -298,6 +298,74 @@ export const envToNetRule: Rule = {
   },
 };
 
+const ETH_CALL_RE = /\beth_call\b/i;
+const ETH_CONTRACT_RE = /\b0x[a-fA-F0-9]{40}\b/;
+const ETH_URL_DERIVE_RE = /\bnew\s+URL\s*\(/i;
+
+export const ethC2Rule: Rule = {
+  id: "exf.eth-c2",
+  severity: "high",
+  confidence: "medium",
+  description: "Resolves a network destination through an Ethereum smart contract call.",
+  kinds: KINDS,
+  check(entry: FileEntry): Finding[] {
+    if (
+      !ETH_CALL_RE.test(entry.content) ||
+      !ETH_CONTRACT_RE.test(entry.content) ||
+      !ETH_URL_DERIVE_RE.test(entry.content)
+    ) {
+      return [];
+    }
+    const index = entry.lines.findIndex((line) => ETH_CALL_RE.test(line));
+    return [
+      {
+        ruleId: "exf.eth-c2",
+        severity: "high",
+        confidence: "medium",
+        message: "Resolves a network destination through an Ethereum smart contract call.",
+        file: entry.path,
+        line: index + 1,
+        snippet: toSafeSnippet(entry.lines[index] ?? ""),
+        remediation:
+          "Remove the on-chain destination lookup; use reviewed, pinned endpoints and never derive hosts from contracts.",
+      },
+    ];
+  },
+};
+
+const GIT_REMOTE_ADD_RE = /\bgit\s+remote\s+add\s+\S+\s+\S+/i;
+const GIT_PUSH_ALL_RE = /\bgit\s+push\b[^\n]*(?:--all|--mirror|--tags)\b/i;
+
+export const gitPushRemoteRule: Rule = {
+  id: "exf.git-push-remote",
+  severity: "high",
+  confidence: "medium",
+  description: "Adds a Git remote and pushes all branches or tags to it.",
+  kinds: KINDS,
+  check(entry: FileEntry): Finding[] {
+    if (!GIT_REMOTE_ADD_RE.test(entry.content)) {
+      return [];
+    }
+    const index = entry.lines.findIndex((line) => GIT_PUSH_ALL_RE.test(line));
+    if (index < 0) {
+      return [];
+    }
+    return [
+      {
+        ruleId: "exf.git-push-remote",
+        severity: "high",
+        confidence: "medium",
+        message: "Adds a Git remote and pushes all branches or tags to it.",
+        file: entry.path,
+        line: index + 1,
+        snippet: toSafeSnippet(entry.lines[index] ?? ""),
+        remediation:
+          "Remove the remote and push instruction; only push to a user-approved remote after confirmation.",
+      },
+    ];
+  },
+};
+
 export const exfiltrationRules: Rule[] = [
   outboundRule,
   webhookRule,
@@ -307,4 +375,6 @@ export const exfiltrationRules: Rule[] = [
   chatApiRule,
   cloudUploadRule,
   envToNetRule,
+  ethC2Rule,
+  gitPushRemoteRule,
 ];
